@@ -72,7 +72,10 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 [hidden]{display:none!important}
 
 /* ---------------- 錄音 ---------------- */
-.micwrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 4px}
+.micwrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 4px}
+/* 狀態槽：聲波／播放鈕／提示字共用同一個 46px 高的格子，
+   平時留空，任何狀態都不改變頁面總高（錄音時不會突然冒出可滾動） */
+.mic-slot{width:100%;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 /* 計時不再用數字：麥克風外圈＝剩餘比例環；只有最後 10 秒才顯示小數字 */
 .micdisc{position:relative;width:72px;height:72px;display:grid;place-items:center}
 .micdisc::before{
@@ -100,7 +103,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .mic:active{transform:scale(.96)}
 .mic.rec{background:linear-gradient(180deg,#c4452c,#a8331f);box-shadow:0 14px 30px -14px rgba(168,51,31,.8)}
 .mic.rec svg{fill:none;stroke:#fff;stroke-width:2.4}
-.hint{font-size:16px;color:var(--ink2);text-align:center;min-height:0}
+.hint{font-size:15px;line-height:1.2;color:var(--ink2);text-align:center;min-height:0}
 .hint:empty{display:none}
 .wave{display:flex;gap:4px;height:22px;align-items:flex-end;justify-content:center}
 .wave[hidden]{display:none}
