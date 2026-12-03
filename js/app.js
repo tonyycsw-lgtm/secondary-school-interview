@@ -30,7 +30,7 @@
     filter: readLS(LS.filter, 'all') === 'star' ? 'star' : 'all',
     done: readLS(LS.done, {}),
     self: readLS(LS.self, {}),
-    set: Object.assign({ limit: 60 }, readLS(LS.set, {})),
+    set: Object.assign({ limit: 60, rate: 0.8 }, readLS(LS.set, {})),
     accent: readLS(LS.tts, 'gb'),
     autoPlay: readLS(LS.auto, true),
   };
@@ -519,6 +519,7 @@
     if (!src) { speak(text); return; }
     stopSpeak();
     demoAudio.src = src;
+    demoAudio.playbackRate = speed();
     demoRepeatLeft = 1;
     demoAudio.currentTime = 0;
     demoAudio.play().catch(() => {
@@ -527,8 +528,12 @@
   }
 
   /* 英文沒有 mp3 時用瀏覽器內建 TTS：
-     英式（預設）優先 Edge 的 Sonia；美式優先 Aria／Jenny。語速 0.8。
+     英式（預設）優先 Edge 的 Sonia；美式優先 Aria／Jenny。語速由設定決定（0.8／0.9／1.0）。
      裝置沒有該口音的聲音，設定裡的按鈕會灰掉，不會靜靜換成另一種。 */
+  const speed = () => {
+    const r = Number(state.set.rate);
+    return r === 0.9 || r === 1 ? r : 0.8;
+  };
   const TTS_OK = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
   const FEMALE_HINT = /female|woman|sonia|serena|kate|hazel|libby|amy|emma|joanna|joanne|salli|aria|jenny|natasha|zira|michelle|ava|ana|olivia|maisie/i;
   const GB_NAME = /Sonia|Libby|Kate|Hazel|Serena|Maisie|Abbi|Bella|Olivia/;
@@ -573,7 +578,7 @@
     demoAudio.pause();
     const u = new SpeechSynthesisUtterance(String(text));
     u.lang = state.accent === 'gb' ? 'en-GB' : 'en-US';
-    u.rate = 0.8;
+    u.rate = speed();
     u.pitch = 1;
     const v = pickTTSVoice();
     if (v) u.voice = v;
@@ -608,6 +613,8 @@
     const limitOpts = [[30, T('30 秒','30 s')], [45, T('45 秒','45 s')], [60, T('60 秒','60 s')], [0, T('不限','No limit')]];
     $('#setLimit').innerHTML = limitOpts.map(([v, l]) =>
       `<button class="opt ${Number(state.set.limit) === v ? 'on' : ''}" data-set="limit" data-v="${v}">${l}</button>`).join('');
+    $('#setRate').innerHTML = [[0.8, '0.8×'], [0.9, '0.9×'], [1, '1.0×']].map(([v, l]) =>
+      `<button class="opt ${speed() === v ? 'on' : ''}" data-set="rate" data-v="${v}">${l}</button>`).join('');
     /* 英式／美式：這台裝置沒有該口音的聲音就灰掉，不能切過去 */
     $$('#setAccent button').forEach(b => {
       const acc = b.dataset.accent;
@@ -656,6 +663,7 @@
       const r = recs[state.curId];
       if (!r) return;
       demoAudio.src = r.url; demoRepeatLeft = 1; demoAudio.currentTime = 0;
+      demoAudio.playbackRate = 1;   /* 自己錄的音用原速回放，不受語速設定影響 */
       demoAudio.play().catch(() => {});
     });
     $('#selfcheck').addEventListener('click', e => {
@@ -918,6 +926,7 @@
       const k = b.dataset.set, v = b.dataset.v;
       state.set[k] = Number(v);
       saveLS(LS.set, state.set);
+      if (k === 'rate') demoAudio.playbackRate = speed();   /* 正在播的音檔即時跟隨 */
       renderSettings(); updateDock();
     });
 
