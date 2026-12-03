@@ -201,10 +201,12 @@
     if (showNum) secEl.textContent = String(Math.max(0, remain));
   }
 
-  /* 題目卡高度統一：量出當前寬度下最高的卡，取其全部高度（不再打折），
-     短題同高、長題自然撐高，任何一題都不會被截。兩種語言各自量。 */
+  /* 題目卡高度：每題、每種語言各自量，短題不再被其他題或英文版撐高；
+     切換語言時卡片貼合該語言實際行數。 */
   const qh = { zh: 0, en: 0 };
-  const baseH = () => Math.max(132, qh.zh || 0, qh.en || 0);
+  const qih = { zh: {}, en: {} };
+  const heightFor = (id, lang = state.lang) => Math.max(132, qih[lang][id] || qh[lang] || 0);
+  const baseH = () => heightFor(state.curId);
   function measureCardHeights() {
     const card = $('#teacherCard');
     const host = card && card.closest('.panel__in');
@@ -217,6 +219,7 @@
     host.appendChild(clone);
     const qt = clone.querySelector('.qtext');
     const qp = clone.querySelector('.probe');
+    const raw = { zh: {}, en: {} };
     ['zh', 'en'].forEach(lang => {
       let max = 0;
       ITEMS.forEach(it => {
@@ -224,19 +227,27 @@
         const probe = it[lang === 'zh' ? 'probeZh' : 'probeEn'] || '';
         qp.textContent = probe;
         qp.hidden = !probe;
-        max = Math.max(max, clone.getBoundingClientRect().height);
+        const h = clone.getBoundingClientRect().height;
+        raw[lang][it.id] = h;
+        max = Math.max(max, h);
       });
       qh[lang] = Math.max(132, Math.floor(max / 4) * 4);
     });
     clone.remove();
+    ITEMS.forEach(it => {
+      ['zh', 'en'].forEach(lang => {
+        const h = raw[lang][it.id] || 0;
+        qih[lang][it.id] = Math.max(132, Math.floor(h / 4) * 4);
+      });
+    });
     applyCardHeight();
   }
   function applyCardHeight() {
     const card = $('#teacherCard');
-    if (card) card.style.minHeight = qh.zh || qh.en ? baseH() + 'px' : '';
+    if (card) card.style.minHeight = qih[state.lang][state.curId] || qh.zh || qh.en ? baseH() + 'px' : '';
     syncWin();
   }
-  /* 卡窗高度：恰好吃下當前寬度下最長的題（中英取大），不再撐到固定上限；
+  /* 卡窗高度：貼合當前這一題（中英取大）的卡高，不再用全庫最長題撐高；
      多出來的垂直空間全部留在麥克風下方，標題位置不動 */
   function syncWin() {
     const win = $('#cardWin'), card = $('#teacherCard'), panel = $('#panelPractice');
@@ -270,7 +281,7 @@
     const probe = t(it, 'probe');
     $('#peekProbe').textContent = probe;
     $('#peekProbe').hidden = !probe;
-    peek.style.minHeight = qh[state.lang] ? qh[state.lang] + 'px' : '';
+    peek.style.minHeight = heightFor(id) + 'px';
     const h = $('#cardWin').clientHeight || $('#teacherCard').getBoundingClientRect().height;
     peek.style.top = (dir > 0 ? h + 12 : -(h + 12)) + 'px';
     peek.style.transform = 'translate3d(0,0,0)';
