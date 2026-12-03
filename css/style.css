@@ -33,7 +33,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 }
 .panel__in{max-width:var(--maxw);margin:0 auto;padding-top:8px}
 /* 題目頁縱向居中：大卡不會被推到最上、下面留一大片 */
-#panelPractice .panel__in{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+#panelPractice .panel__in{display:flex;flex-direction:column;justify-content:flex-start;padding-top:max(56px,18vh)}
 #panelPractice .panel__in > *{flex:0 0 auto}
 
 /* ---------------- 標題區 ---------------- */
@@ -64,17 +64,27 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .cardplay svg{width:14px;height:14px;fill:var(--blue);stroke:none}
 .cardplay:disabled{opacity:.4}
 .cardplay[hidden]{display:none!important}
-.who{font-size:14px;font-weight:800;color:var(--blue-d);margin-bottom:5px;letter-spacing:.01em}
-.qtext{font-size:23px;line-height:1.45;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
-.probe{font-size:16px;line-height:1.5;color:var(--ink2);margin:11px 0 0;padding-left:11px;border-left:2px solid var(--line)}
+.who{font-size:14px;font-weight:800;color:var(--blue-d);margin-bottom:8px;letter-spacing:.01em}
+.qtext{font-size:23px;line-height:1.45;font-weight:600;margin:0 0 12px;letter-spacing:-.01em}
+.probe{font-size:16px;line-height:1.5;color:var(--ink2);margin:0;padding-left:12px;border-left:2px solid var(--line)}
 
 .askrow,.askbtn{display:none}
 [hidden]{display:none!important}
 
+/* 所有按鈕都有按下的即時回饋；播放中的按鈕另轉「暫停」圖示 */
+button:active:not(:disabled){transform:scale(.97)}
+.cardplay.playing,.cplay.playing{
+  background:var(--blue-soft);border-color:rgba(47,99,208,.45);
+}
+.cardplay .ico-pause,.cplay .ico-pause{display:none}
+.cardplay.playing .ico-play,.cplay.playing .ico-play{display:none}
+.cardplay.playing .ico-pause,.cplay.playing .ico-pause{display:block}
+.mini.play.playing{background:var(--blue);border-color:var(--blue);color:#fff}
+
 /* ---------------- 錄音 ---------------- */
 .micwrap{display:flex;flex-direction:column;align-items:center;gap:2px;margin:24px 0 4px}
 /* 一列：左播放錄音、中麥克風、右聲波；兩側固定 44px，麥克風永遠居中 */
-.microw{display:flex;align-items:center;gap:10px}
+.microw{display:flex;align-items:center;gap:18px}
 .mic-side{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
 .cplay{
   width:34px;height:34px;border-radius:50%;display:grid;place-items:center;

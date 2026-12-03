@@ -204,6 +204,7 @@
   /* 題目卡高度統一：量出當前寬度下最高的卡，取其全部高度（不再打折），
      短題同高、長題自然撐高，任何一題都不會被截。兩種語言各自量。 */
   const qh = { zh: 0, en: 0 };
+  const baseH = () => Math.max(132, qh.zh || 0, qh.en || 0);
   function measureCardHeights() {
     const card = $('#teacherCard');
     const host = card && card.closest('.panel__in');
@@ -232,28 +233,25 @@
   }
   function applyCardHeight() {
     const card = $('#teacherCard');
-    if (card) card.style.minHeight = qh[state.lang] ? qh[state.lang] + 'px' : '';
+    if (card) card.style.minHeight = qh.zh || qh.en ? baseH() + 'px' : '';
     syncWin();
   }
-  /* 卡窗高度：先放最長題的高度，再把「剩下的垂直空間」盡量給卡片，
-     上限 300px／46vh，令一屏仍放得下、卡面又足夠手指滑動 */
+  /* 卡窗高度：恰好吃下當前寬度下最長的題（中英取大），不再撐到固定上限；
+     多出來的垂直空間全部留在麥克風下方，標題位置不動 */
   function syncWin() {
     const win = $('#cardWin'), card = $('#teacherCard'), panel = $('#panelPractice');
     const inEl = win && win.parentElement;
     if (!win || !card || !panel || !inEl) return;
-    const base = qh[state.lang] || Math.round(card.getBoundingClientRect().height);
-    win.style.height = base + 'px';
+    const base = baseH();
     const cs = getComputedStyle(panel);
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    /* 只加其他子元素的高度與外距；不用 inEl 高度，因為它會被「垂直居中」撐大 */
     const others = Array.from(inEl.children).filter(el => el !== win).reduce((a, el) => {
       const r = el.getBoundingClientRect(), m = getComputedStyle(el);
       return a + r.height + parseFloat(m.marginTop) + parseFloat(m.marginBottom);
     }, 0);
     const avail = panel.clientHeight - pad - others - 6;
-    const cap = Math.min(300, Math.round(panel.clientHeight * 0.46));
-    const target = Math.max(base, Math.min(avail, cap));
-    card.style.minHeight = Math.round(target) + 'px';   /* 卡面自己吃滿卡窗，不留外面一圈空白 */
+    const target = Math.min(base, Math.max(132, avail));
+    card.style.minHeight = Math.round(target) + 'px';
     win.style.height = Math.round(target) + 'px';
   }
   /* 底部面板實際高度寫回 --dock-h，內容底部預留才不會多也不會少 */
@@ -537,14 +535,45 @@
   const demoAudio = new Audio();
   demoAudio.preload = 'metadata';
   let demoRepeatLeft = 0;
+  let pvBtn = null;   /* 正在播的那顆按鈕，用來做「再點即停」與圖示復原 */
+
+  function clearPv() {
+    if (!pvBtn) return;
+    pvBtn.classList.remove('playing');
+    pvBtn.setAttribute('aria-pressed', 'false');
+    if (pvBtn.dataset.pvLabel) {
+      pvBtn.textContent = pvBtn.dataset.pvLabel;
+      delete pvBtn.dataset.pvLabel;
+    }
+    pvBtn = null;
+  }
+  function markPv(btn) {
+    pvBtn = btn || null;
+    if (!btn) return;
+    btn.classList.add('playing');
+    btn.setAttribute('aria-pressed', 'true');
+    if (btn.matches('[data-play-src]')) {
+      btn.dataset.pvLabel = btn.textContent;
+      btn.textContent = T('❚❚ 停止', '❚❚ Stop');
+    }
+  }
+  function stopPlayback() {
+    if (!demoAudio.paused) demoAudio.pause();
+    try { demoAudio.currentTime = 0; } catch (e) { /* 尚無來源 */ }
+    demoRepeatLeft = 0;
+    if (TTS_OK) speechSynthesis.cancel();
+    clearPv();
+  }
+
   demoAudio.addEventListener('ended', () => {
     if (demoRepeatLeft > 1) { demoRepeatLeft--; demoAudio.currentTime = 0; demoAudio.play(); }
-    else demoRepeatLeft = 0;
+    else { demoRepeatLeft = 0; clearPv(); }
   });
 
-  function playFile(src, note, text) {
-    if (!src) { speak(text); return; }
-    stopSpeak();
+  function playFile(src, note, text, btn) {
+    if (!src) { speak(text, btn); return; }
+    if (btn && pvBtn === btn && !demoAudio.paused) { stopPlayback(); return; }   /* 再點同一顆＝停止 */
+    stopPlayback();
     demoAudio.src = src;
     demoAudio.playbackRate = speed();
     demoRepeatLeft = 1;
@@ -552,6 +581,7 @@
     demoAudio.play().catch(() => {
       if (note) note.textContent = T('音檔未能播放，請確認檔案存在。', 'Audio could not play; please check the file.');
     });
+    markPv(btn);
   }
 
   /* 英文沒有 mp3 時用瀏覽器內建 TTS：
@@ -597,19 +627,21 @@
     });
   }
   function stopSpeak() {
-    if (TTS_OK) { speechSynthesis.cancel(); }
+    stopPlayback();
   }
-  function speak(text) {
+  function speak(text, btn) {
     if (!TTS_OK || !text) return false;
-    speechSynthesis.cancel();
-    demoAudio.pause();
+    if (btn && pvBtn === btn && speechSynthesis.speaking) { stopPlayback(); return true; }
+    stopPlayback();
     const u = new SpeechSynthesisUtterance(String(text));
     u.lang = state.accent === 'gb' ? 'en-GB' : 'en-US';
     u.rate = speed();
     u.pitch = 1;
     const v = pickTTSVoice();
     if (v) u.voice = v;
+    u.onend = u.onerror = () => { if (pvBtn === btn) clearPv(); };
     speechSynthesis.speak(u);
+    markPv(btn);
     return true;
   }
 
@@ -689,9 +721,12 @@
     $('#playRec').addEventListener('click', () => {
       const r = recs[state.curId];
       if (!r) return;
+      if (pvBtn === $('#playRec') && !demoAudio.paused) { stopPlayback(); return; }
+      stopPlayback();
       demoAudio.src = r.url; demoRepeatLeft = 1; demoAudio.currentTime = 0;
       demoAudio.playbackRate = 1;   /* 自己錄的音用原速回放，不受語速設定影響 */
       demoAudio.play().catch(() => {});
+      markPv($('#playRec'));
     });
     $('#selfcheck').addEventListener('click', e => {
       const b = e.target.closest('[data-check]');
@@ -713,11 +748,9 @@
     };
     const playAsk = () => {
       const f = voiceAudio(state.curId).ask;
-      if (f) playFile(f, null);
-      else if (state.lang === 'en') speak(askText());
+      if (f) playFile(f, null, '', $('#askBtn'));
+      else if (state.lang === 'en') speak(askText(), $('#askBtn'));
       else return;
-      $('#askBtn').classList.add('on');
-      setTimeout(() => $('#askBtn').classList.remove('on'), 1200);
     };
     $('#askBtn').addEventListener('click', playAsk);
 
@@ -748,7 +781,7 @@
       const b = e.target.closest('[data-play-src]');
       if (!b || b.disabled) return;
       const src = b.dataset.playSrc || '';
-      playFile(src, null, b.dataset.playText || '');
+      playFile(src, null, b.dataset.playText || '', b);
     });
     $('#actAuto').addEventListener('click', () => {
       if (state.lang === 'zh') return;
