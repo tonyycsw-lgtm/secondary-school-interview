@@ -5,7 +5,7 @@
   --gold:#b6791e; --gold-soft:#fff4dc; --star:#f2b01e;
   --line:#e3dac5; --card:#ffffff; --demo:#fdfbf3;
   --ok:#1f7a4d; --ok-soft:#e6f4ec;
-  --dock-h:172px;
+  --dock-h:138px;
   --safe-b:env(safe-area-inset-bottom,0px);
   --maxw:760px;
 }
@@ -29,12 +29,15 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .panel{
   flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;
   overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
-  padding:0 16px calc(var(--dock-h) + var(--safe-b) + 20px);
+  padding:0 16px calc(var(--dock-h) + var(--safe-b) + 12px);
 }
-.panel__in{max-width:var(--maxw);margin:0 auto;padding-top:14px}
+.panel__in{max-width:var(--maxw);margin:0 auto;padding-top:8px}
+/* 題目頁縱向居中：大卡不會被推到最上、下面留一大片 */
+#panelPractice .panel__in{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+#panelPractice .panel__in > *{flex:0 0 auto}
 
 /* ---------------- 標題區 ---------------- */
-.ph{margin:2px 0 12px}
+.ph{margin:0 0 8px}
 .ph h2{font-size:24px;line-height:1.3;margin:0;letter-spacing:-.01em}
 
 /* ---------------- 老師卡 ---------------- */
@@ -46,36 +49,54 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 /* 過門檻：當前卡內收 1px 線，提示「現在放手就翻」 */
 .cardtrack.armed .teacher{box-shadow:inset 0 0 0 1px rgba(47,99,208,.38),0 8px 24px -18px rgba(60,50,20,.5)}
 .teacher{
-  display:flex;gap:13px;align-items:flex-start;background:var(--card);
+  position:relative;
+  display:flex;gap:13px;align-items:stretch;background:var(--card);
   border-radius:18px;padding:16px 16px 18px;border-left:5px solid var(--blue);
   box-shadow:0 8px 24px -18px rgba(60,50,20,.5);
 }
+.qbody{flex:1;min-width:0;padding-bottom:24px;display:flex;flex-direction:column;justify-content:center}
+.qbody .who{flex:0 0 auto}
+/* 播放鈕收進卡右下角，省掉獨立一行；只在有音檔時出現 */
+.cardplay{
+  position:absolute;right:12px;bottom:10px;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;background:#fff;border:1px solid var(--line);
+}
+.cardplay svg{width:14px;height:14px;fill:var(--blue);stroke:none}
+.cardplay:disabled{opacity:.4}
+.cardplay[hidden]{display:none!important}
 .who{font-size:14px;font-weight:800;color:var(--blue-d);margin-bottom:5px;letter-spacing:.01em}
 .qtext{font-size:23px;line-height:1.45;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
 .probe{font-size:16px;line-height:1.5;color:var(--ink2);margin:11px 0 0;padding-left:11px;border-left:2px solid var(--line)}
 
-.askrow{display:flex;align-items:center;gap:10px;margin:12px 0 0}
-.askbtn{
-  display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:13px;
-  background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:700;color:var(--ink);
-}
-.askbtn svg{width:19px;height:19px;fill:var(--blue);stroke:none}
-.askbtn:disabled{color:var(--ink2);border-style:dashed;background:#fbf8ef}
-.askbtn:disabled svg{fill:#9aa2ad}
-.askbtn.on{border-color:var(--blue);background:var(--blue-soft)}
+.askrow,.askbtn{display:none}
 [hidden]{display:none!important}
 
 /* ---------------- 錄音 ---------------- */
-.micwrap{display:flex;flex-direction:column;align-items:center;gap:9px;margin:26px 0 6px}
-.timer{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.timer.limit{color:#a8331f}
+.micwrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 4px}
+/* 計時不再用數字：麥克風外圈＝剩餘比例環；只有最後 10 秒才顯示小數字 */
+.micdisc{position:relative;width:72px;height:72px;display:grid;place-items:center}
+.micdisc::before{
+  content:"";position:absolute;inset:-9px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(var(--ring,rgba(47,99,208,.22)) calc(var(--p,100) * 1%),transparent 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));
+}
+.micdisc.rec::before{--ring:var(--blue)}
+.micdisc.warn::before{--ring:#c4452c}
+.micdisc.none::before{display:none}
+.micdisc.warn .mic{animation:micBeat 1s ease-in-out infinite}
+@keyframes micBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.tsec{
+  position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+  font-size:12px;font-weight:800;color:#a8331f;font-variant-numeric:tabular-nums;line-height:1;
+}
 .mic{
-  width:112px;height:112px;border-radius:50%;display:grid;place-items:center;
+  width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
   background:linear-gradient(180deg,#4b83ec,#2f63d0);color:#fff;
-  box-shadow:0 14px 30px -14px rgba(47,99,208,.8);
+  box-shadow:0 12px 26px -14px rgba(47,99,208,.8);
   transition:transform .12s ease;
 }
-.mic svg{width:44px;height:44px;fill:#fff;stroke:none}
+.mic svg{width:32px;height:32px;fill:#fff;stroke:none}
 .mic:active{transform:scale(.96)}
 .mic.rec{background:linear-gradient(180deg,#c4452c,#a8331f);box-shadow:0 14px 30px -14px rgba(168,51,31,.8)}
 .mic.rec svg{fill:none;stroke:#fff;stroke-width:2.4}
@@ -127,17 +148,19 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .player{
   position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--cream);
   box-shadow:0 -10px 24px -18px rgba(90,80,50,.6);
-  padding:5px 14px calc(10px + var(--safe-b));
+  padding:4px 12px calc(8px + var(--safe-b));
 }
 .player__in{max-width:var(--maxw);margin:0 auto}
-.dots{display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 0 4px}
-.dot{width:8px;height:8px;border-radius:99px;background:#cfc6ad;transition:.2s}
-.dot.on{width:22px;background:var(--blue)}
-.pnav{width:30px;height:30px;border-radius:9px;color:var(--ink2);font-size:19px;font-weight:800;display:grid;place-items:center;background:rgba(255,255,255,.75)}
+.dot{
+  width:23px;height:23px;padding:8px;border-radius:99px;background:#cfc6ad;background-clip:content-box;
+  transition:.2s;border:0;
+  display:inline-block;vertical-align:middle;
+}
+.dot.on{width:34px;background:var(--blue);background-clip:content-box}
 
-.acts{display:flex;justify-content:space-between;gap:2px;margin:2px 0}
-.act{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ink2);padding:6px 0;border-radius:10px}
-.act svg{width:23px;height:23px;fill:none;stroke:var(--ink2);stroke-width:1.7}
+.acts{display:flex;justify-content:space-between;gap:2px;margin:0}
+.act{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:700;color:var(--ink2);padding:4px 0;border-radius:10px}
+.act svg{width:21px;height:21px;fill:none;stroke:var(--ink2);stroke-width:1.7}
 .act:disabled{opacity:.42}
 .act svg[hidden]{display:none}
 .act.on{color:var(--blue-d);background:var(--blue-soft)}
@@ -145,14 +168,15 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 #actStar.on{color:var(--star);background:var(--gold-soft)}
 #actStar.on svg{stroke:var(--star);fill:var(--star)}
 
-.pbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px}
 .pbtn{
-  flex:0 0 auto;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;
-  font-size:15px;font-weight:700;
+  flex:0 0 auto;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:#fff;
+  font-size:14px;font-weight:700;
 }
 .pbtn:disabled{color:#9aa2ad;background:#fbf8ef}
-.pinfo{flex:1;text-align:center;font-size:14px;color:var(--ink2);line-height:1.35}
-.pinfo b{font-size:16px;color:var(--ink);display:block;font-variant-numeric:tabular-nums}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}
+.pdots{display:flex;align-items:center;gap:5px}
+.pinfo b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* ---------------- 語言彈出 ---------------- */
 .lang-pop{
@@ -238,15 +262,13 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .boot code{background:#f4efe2;padding:2px 6px;border-radius:5px;font-size:14px}
 
 @media (min-width:820px){
-  :root{--dock-h:178px}
+  :root{--dock-h:144px}
   .qtext{font-size:26px}
   .demo-card p{font-size:20px}
 }
 @media (max-height:700px){
-  :root{--dock-h:164px}
-  .mic{width:96px;height:96px}
-  .mic svg{width:38px;height:38px}
-  .qtext{font-size:21px}
+  :root{--dock-h:132px}
+  .qtext{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 

@@ -31,15 +31,18 @@
       <div class="cardwin" id="cardWin">
         <div class="cardtrack" id="cardTrack">
           <div class="teacher" id="teacherCard">
-            <div class="qbody" id="qBody" style="flex:1;min-width:0">
+            <div class="qbody" id="qBody">
               <div class="who" id="qLabel">問題 A1</div>
               <p class="qtext" id="qText"></p>
               <p class="probe" id="qProbe"></p>
             </div>
+            <button class="cardplay" id="askBtn" aria-label="播放提問">
+              <svg viewBox="0 0 24 24"><path d="M8 5.2l11 6.8-11 6.8z"/></svg>
+            </button>
           </div>
         </div>
         <div class="teacher peek" id="peekCard" hidden aria-hidden="true">
-          <div class="qbody" style="flex:1;min-width:0">
+          <div class="qbody">
             <div class="who" id="peekLabel"></div>
             <p class="qtext" id="peekText"></p>
             <p class="probe" id="peekProbe"></p>
@@ -47,18 +50,13 @@
         </div>
       </div>
 
-      <div class="askrow">
-        <button class="askbtn" id="askBtn">
-          <svg viewBox="0 0 24 24"><path d="M8 5.2l11 6.8-11 6.8z"/></svg>
-          <span>播放</span>
-        </button>
-      </div>
-
       <div class="micwrap">
-        <div class="timer" id="timer">0:00</div>
-        <button class="mic" id="micBtn" aria-label="開始作答">
-          <svg id="micIcon" viewBox="0 0 24 24"><path d="M12 15.4a4.2 4.2 0 0 0 4.2-4.2V6.2a4.2 4.2 0 1 0-8.4 0v5a4.2 4.2 0 0 0 4.2 4.2z"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 18v3.2M8.6 21.2h6.8" fill="none" stroke="#fff" stroke-width="2"/></svg>
-        </button>
+        <div class="micdisc" id="micDisc">
+          <button class="mic" id="micBtn" aria-label="開始作答">
+            <svg id="micIcon" viewBox="0 0 24 24"><path d="M12 15.4a4.2 4.2 0 0 0 4.2-4.2V6.2a4.2 4.2 0 1 0-8.4 0v5a4.2 4.2 0 0 0 4.2 4.2z"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 18v3.2M8.6 21.2h6.8" fill="none" stroke="#fff" stroke-width="2"/></svg>
+          </button>
+          <span class="tsec" id="timerSec" hidden aria-live="polite"></span>
+        </div>
         <div class="hint" id="micHint"></div>
         <div class="wave" id="wave" hidden><i></i><i></i><i></i><i></i><i></i></div>
         <button class="mini play" id="playRec" hidden>▶ 播放</button>
@@ -93,13 +91,6 @@
 <!-- ============ 底部控制 ============ -->
 <div class="player">
   <div class="player__in">
-    <div class="dots">
-      <button class="pnav" id="navL" aria-label="上一屏">‹</button>
-      <div class="dot on" data-p="0"></div>
-      <div class="dot" data-p="1"></div>
-      <button class="pnav" id="navR" aria-label="下一屏">›</button>
-    </div>
-
     <div class="acts">
       <button class="act" id="actLang">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.6c2.4 2.3 3.6 5.1 3.6 8.4s-1.2 6.1-3.6 8.4M12 3.6c-2.4 2.3-3.6 5.1-3.6 8.4s1.2 6.1 3.6 8.4"/></svg>
@@ -126,7 +117,13 @@
 
     <div class="pbar">
       <button class="pbtn" id="prevQ">‹ 上一題</button>
-      <div class="pinfo"><b id="posInfo">1 / 60</b></div>
+      <div class="pinfo">
+        <span class="pdots" id="pdots">
+          <button class="dot on" data-p="0" aria-label="練習屏"></button>
+          <button class="dot" data-p="1" aria-label="示範屏"></button>
+        </span>
+        <b id="posInfo">1 / 60</b>
+      </div>
       <button class="pbtn" id="nextQ">下一題 ›</button>
     </div>
   </div>

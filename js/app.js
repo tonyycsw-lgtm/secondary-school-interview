@@ -185,15 +185,20 @@
   }
 
   /* ---------------- 畫面：題目 ---------------- */
-  /* 「作答時限」有設定就倒數（例如 60 秒由 1:00 數到 0:00），沒設定才正數 */
-  function timerText(sec) {
-    const limit = Number(state.set.limit) || 0;
-    return limit ? fmt(Math.max(0, limit - sec)) : fmt(sec);
-  }
+  /* 「作答時限」不再顯示數字：麥克風外圈是剩餘比例環，
+     只有錄音中最後 10 秒才破例顯示小數字，其他時候一眼看比例即可。 */
   function renderTimer(sec) {
+    const disc = $('#micDisc'), secEl = $('#timerSec');
+    if (!disc || !secEl) return;
     const limit = Number(state.set.limit) || 0;
-    $('#timer').textContent = timerText(sec);
-    $('#timer').classList.toggle('limit', !!limit && limit - sec <= 10);
+    const remain = limit ? Math.max(0, limit - sec) : 0;
+    disc.classList.toggle('none', !limit);
+    disc.classList.toggle('rec', rec.active);
+    disc.classList.toggle('warn', !!limit && rec.active && remain <= 10);
+    disc.style.setProperty('--p', limit ? String((rec.active ? remain / limit : 1) * 100) : '0');
+    const showNum = !!limit && rec.active && remain <= 10;
+    secEl.hidden = !showNum;
+    if (showNum) secEl.textContent = String(Math.max(0, remain));
   }
 
   /* 題目卡高度統一：量出當前寬度下最高的卡，取其全部高度（不再打折），
@@ -230,11 +235,33 @@
     if (card) card.style.minHeight = qh[state.lang] ? qh[state.lang] + 'px' : '';
     syncWin();
   }
-  /* 卡窗高度＝當前卡高度，多出來的部分被裁掉，下一題卡才有「窗外」可待 */
+  /* 卡窗高度：先放最長題的高度，再把「剩下的垂直空間」盡量給卡片，
+     上限 300px／46vh，令一屏仍放得下、卡面又足夠手指滑動 */
   function syncWin() {
-    const win = $('#cardWin'), card = $('#teacherCard');
-    if (!win || !card) return;
-    win.style.height = Math.round(card.getBoundingClientRect().height) + 'px';
+    const win = $('#cardWin'), card = $('#teacherCard'), panel = $('#panelPractice');
+    const inEl = win && win.parentElement;
+    if (!win || !card || !panel || !inEl) return;
+    const base = qh[state.lang] || Math.round(card.getBoundingClientRect().height);
+    win.style.height = base + 'px';
+    const cs = getComputedStyle(panel);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    /* 只加其他子元素的高度與外距；不用 inEl 高度，因為它會被「垂直居中」撐大 */
+    const others = Array.from(inEl.children).filter(el => el !== win).reduce((a, el) => {
+      const r = el.getBoundingClientRect(), m = getComputedStyle(el);
+      return a + r.height + parseFloat(m.marginTop) + parseFloat(m.marginBottom);
+    }, 0);
+    const avail = panel.clientHeight - pad - others - 6;
+    const cap = Math.min(340, Math.round(panel.clientHeight * 0.5));
+    const target = Math.max(base, Math.min(avail, cap));
+    card.style.minHeight = Math.round(target) + 'px';   /* 卡面自己吃滿卡窗，不留外面一圈空白 */
+    win.style.height = Math.round(target) + 'px';
+  }
+  /* 底部面板實際高度寫回 --dock-h，內容底部預留才不會多也不會少 */
+  function syncDock() {
+    const p = document.querySelector('.player');
+    if (!p) return;
+    const h = Math.round(p.getBoundingClientRect().height);
+    if (h) document.documentElement.style.setProperty('--dock-h', h + 'px');
   }
   /* 把「將要翻到的那一題」放進窗外：上滑時停在卡窗下緣，下滑時停在卡窗上緣 */
   function peekFill(id, dir) {
@@ -369,6 +396,7 @@
     renderQuestion();
     renderDemo();
     updateDock();
+    syncDock();
     if ($('#listSheet').classList.contains('on')) renderList();
   }
 
@@ -378,7 +406,7 @@
       const v = zh ? el.dataset.zh : el.dataset.en;
       if (v) el.textContent = v;
     });
-    $('#askBtn span').textContent = zh ? '播放' : 'Play';
+    $('#askBtn').setAttribute('aria-label', zh ? '播放提問' : 'Play question');
     $('#playRec').textContent = zh ? '▶ 播放' : '▶ Play';
     $('#prevQ').textContent = zh ? '‹ 上一題' : '‹ Previous';
     $('#nextQ').textContent = zh ? '下一題 ›' : 'Next ›';
@@ -787,7 +815,10 @@
         const t = e.touches[0];
         track.classList.remove('armed');
         peek.classList.remove('armed');
-        g = { x: t.clientX, y: t.clientY, at: Date.now(), dy: 0, active: false, dir: 0, target: null, armed: false };
+        /* 分區：起點在標題或卡片＝一定翻題；在麥克風區＝不翻（只讓原生滾動） */
+        const zone = e.target.closest('.micwrap') ? 'none'
+          : (e.target.closest('#cardWin') || e.target.closest('.ph') ? 'flip' : 'auto');
+        g = { x: t.clientX, y: t.clientY, at: Date.now(), dy: 0, active: false, dir: 0, target: null, armed: false, zone };
       }, { passive: true });
       practiceEl.addEventListener('touchmove', e => {
         if (!g) return;
@@ -799,7 +830,8 @@
             return;
           }
           g.dir = dy > 0 ? 1 : -1;
-          if (scrollable(e.target, g.dir)) { g = null; return; }   /* 內容還可上下滾，先讓它滾 */
+          if (g.zone === 'none') { g = null; return; }   /* 麥克風區不翻題 */
+          if (g.zone === 'auto' && scrollable(e.target, g.dir)) { g = null; return; }   /* 內容還可上下滾，先讓它滾 */
           g.active = true;
           g.target = neighborId(-g.dir);
           track.style.transition = 'none';
@@ -848,8 +880,8 @@
       }, { passive: true });
     }
 
-    $('#navL').addEventListener('click', () => goPanel(curPanel - 1));
-    $('#navR').addEventListener('click', () => goPanel(curPanel + 1));
+    $('#navL')?.addEventListener('click', () => goPanel(curPanel - 1));
+    $('#navR')?.addEventListener('click', () => goPanel(curPanel + 1));
     $$('.dot').forEach(d => d.addEventListener('click', () => goPanel(+d.dataset.p)));
     $('#deck').addEventListener('scroll', syncPanel, { passive: true });
 
@@ -939,7 +971,7 @@
     let rzTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(rzTimer);
-      rzTimer = setTimeout(() => { if (ITEMS.length) measureCardHeights(); }, 250);
+      rzTimer = setTimeout(() => { if (ITEMS.length) { measureCardHeights(); syncDock(); } }, 250);
     });
   }
 
