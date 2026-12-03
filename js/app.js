@@ -357,13 +357,6 @@
     $('#posInfo').textContent = it
       ? (inRound ? (ids.indexOf(it.id) + 1) + ' / ' + ids.length : '— / ' + ids.length)
       : '— / ' + ids.length;
-    $('#prevQ').disabled = !ids.length || (inRound && ids.indexOf(it.id) === 0);
-    /* 下一題同時是完成入口；最後一題變「完成本輪」開結算，所以只在 0 題時停用 */
-    const atLast = inRound && ids.indexOf(it.id) === ids.length - 1;
-    $('#nextQ').disabled = !ids.length;
-    $('#nextQ').textContent = atLast
-      ? T('完成本輪', 'Finish')
-      : (state.lang === 'zh' ? '下一題 ›' : 'Next ›');
     const starred = it && state.stars.has(it.id);
     $('#actStar').classList.toggle('on', !!starred);
     $('#starLbl').textContent = starred ? T('已收藏', 'Starred') : T('收藏', 'Star');
@@ -401,8 +394,6 @@
     $('#askBtn').setAttribute('aria-label', zh ? '播放提問' : 'Play question');
     $('#playRec').setAttribute('aria-label', zh ? '播放錄音' : 'Play recording');
     $('#playRecTxt').textContent = zh ? '播放' : 'Play';
-    $('#prevQ').textContent = zh ? '‹ 上一題' : '‹ Previous';
-    $('#nextQ').textContent = zh ? '下一題 ›' : 'Next ›';
   }
 
   /* ---------------- 播放列表 ---------------- */
@@ -818,9 +809,6 @@
       const curRow = document.querySelector('.qi.cur');
       if (body && curRow) body.scrollTop = Math.max(0, curRow.offsetTop - 150);
     });
-
-    $('#prevQ').addEventListener('click', () => { step(-1); goPanel(0); });
-    $('#nextQ').addEventListener('click', nextQuestion);
 
     /* 手機／平板（只在題目頁）：向上滑＝下一題，向下滑＝上一題
        卡片跟手移動、下一題卡即時由窗外滑進來；放手過門檻才翻，否則彈回。
