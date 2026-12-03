@@ -7,7 +7,7 @@
   const LS = {
     lang: 'si.lang', cur: 'si.cur', star: 'si.star', pick: 'si.pick',
     done: 'si.done', set: 'si.set', self: 'si.self',
-    auto: 'si.auto', tts: 'si.accent',
+    auto: 'si.auto', tts: 'si.accent', filter: 'si.filter',
   };
   const readLS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const saveLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -27,7 +27,7 @@
     stars: new Set(readLS(LS.star, [])),
     picks: new Set(savedPicks || []),
     hasSavedPicks: Array.isArray(savedPicks),
-    filter: 'all',
+    filter: readLS(LS.filter, 'all') === 'star' ? 'star' : 'all',
     done: readLS(LS.done, {}),
     self: readLS(LS.self, {}),
     set: Object.assign({ limit: 60 }, readLS(LS.set, {})),
@@ -120,8 +120,11 @@
     .catch(err => { finishLoader(); bootError(err.message || String(err)); });
 
   /* ---------------- 工具 ---------------- */
+  /* 本輪＝當前模式內的勾選題：只練收藏＝收藏 ∩ 勾選；全部題＝所有勾選 */
   function roundIds() {
-    return ITEMS.filter(it => state.picks.has(it.id)).map(it => it.id);
+    const picked = ITEMS.filter(it => state.picks.has(it.id));
+    const scope = state.filter === 'star' ? picked.filter(it => state.stars.has(it.id)) : picked;
+    return scope.map(it => it.id);
   }
   function idxInRound(id) {
     const ids = roundIds();
@@ -346,11 +349,13 @@
 
   function renderList() {
     const vis = visibleItems();
-    const n = state.picks.size;
     const starView = state.filter === 'star';
+    const n = starView
+      ? vis.filter(it => state.picks.has(it.id)).length
+      : state.picks.size;
     $('#pickCnt').innerHTML = state.lang === 'zh'
-      ? '已選 <b>' + n + '</b> 題' + (starView ? ' · 顯示 ' + vis.length + ' 題' : '')
-      : '<b>' + n + '</b> selected' + (starView ? ' · showing ' + vis.length : '');
+      ? '已選 <b>' + n + '</b> 題' + (starView ? ' · 收藏 ' + vis.length + ' 題' : '')
+      : '<b>' + n + '</b> selected' + (starView ? ' · ' + vis.length + ' starred' : '');
     $$('#listFilter button').forEach(b => b.classList.toggle('on', b.dataset.filter === (state.filter === 'star' ? 'star' : 'all')));
     const bulk = $('#pickBulk');
     bulk.textContent = allVisiblePicked() ? T('清除勾選', 'Clear') : T('全部勾選', 'Select all');
@@ -782,7 +787,15 @@
       const b = e.target.closest('[data-filter]');
       if (!b) return;
       state.filter = b.dataset.filter === 'star' ? 'star' : 'all';
-      renderList();
+      saveLS(LS.filter, state.filter);
+      /* 切換範圍後，若當前題不在本輪，先落到本輪第一題，免得出現「— / 1」 */
+      const ids = roundIds();
+      if (ids.length && !ids.includes(state.curId)) {
+        state.curId = ids[0];
+        saveLS(LS.cur, state.curId);
+        renderQuestion(); renderDemo();
+      }
+      renderList(); updateDock();
     });
     /* 一顆鈕兩種狀態：範圍內全勾 → 清除；否則全勾 */
     $('#pickBulk').addEventListener('click', () => {
