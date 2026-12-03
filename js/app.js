@@ -75,10 +75,37 @@
     });
   }
 
+  /* 載入畫面：只在超過 250ms 還沒好時才顯示，本地瞬開不會閃一下白屏 */
+  const bootLoad = $('#bootLoad');
+  let bootTimer = null, bootShown = false, bootFinished = false;
+  function setBootProgress(frac) {
+    const bar = $('#bootBar');
+    if (bar) bar.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
+  }
+  function finishLoader() {
+    bootFinished = true;
+    clearTimeout(bootTimer);
+    if (!bootShown) { bootLoad.hidden = true; return; }
+    setBootProgress(1);
+    setTimeout(() => {
+      bootLoad.classList.remove('on');
+      setTimeout(() => { bootLoad.hidden = true; }, 220);
+    }, 260);
+  }
+  bootTimer = setTimeout(() => {
+    if (bootFinished) return;
+    bootShown = true;
+    bootLoad.hidden = false;
+    requestAnimationFrame(() => bootLoad.classList.add('on'));
+  }, 250);
+
+  let loadedParts = 0;
+  const track = p => p.then(v => { loadedParts++; setBootProgress(loadedParts / 3); return v; });
+
   Promise.all([
-    loadJSON('data/questions.json', '__QUESTION_DATA'),
-    loadJSON('data/demos.json', '__DEMO_DATA'),
-    loadJSON('data/audio.json', '__AUDIO_DATA').catch(() => ({}))
+    track(loadJSON('data/questions.json', '__QUESTION_DATA')),
+    track(loadJSON('data/demos.json', '__DEMO_DATA')),
+    track(loadJSON('data/audio.json', '__AUDIO_DATA').catch(() => ({})))
   ])
     .then(([q, d, a]) => {
       GROUPS = q.groups;
@@ -86,9 +113,11 @@
       AUDIO = a || {};
       ITEMS = [];
       GROUPS.forEach(g => g.items.forEach(it => { it.group = g; ITEMS.push(it); ITEM_MAP[it.id] = it; }));
+      measureCardHeights();   /* 首次繪製前先量好，避免卡片先矮後高 */
       boot();
+      finishLoader();
     })
-    .catch(err => bootError(err.message || String(err)));
+    .catch(err => { finishLoader(); bootError(err.message || String(err)); });
 
   /* ---------------- 工具 ---------------- */
   function roundIds() {
@@ -110,10 +139,26 @@
   function step(delta) {
     const ids = roundIds();
     if (!ids.length) return;
+    const before = state.curId;
     const i = ids.indexOf(state.curId);
-    if (i === -1) { goQuestion(delta > 0 ? ids[0] : ids[ids.length - 1]); return; }
-    const next = Math.min(ids.length - 1, Math.max(0, i + delta));
-    goQuestion(ids[next]);
+    if (i === -1) { goQuestion(delta > 0 ? ids[0] : ids[ids.length - 1]); }
+    else {
+      const next = Math.min(ids.length - 1, Math.max(0, i + delta));
+      goQuestion(ids[next]);
+    }
+    if (state.curId !== before) animateQuestion(delta > 0 ? 'next' : 'prev');
+  }
+  /* 卡框不動、內文依方向滑入；外框只做一次極輕的陰影「磁吸」回應 */
+  function animateQuestion(dir) {
+    const body = $('#qBody'), card = $('#teacherCard');
+    if (!body || !card) return;
+    body.classList.remove('qin-next', 'qin-prev');
+    void body.offsetWidth;
+    body.classList.add(dir === 'prev' ? 'qin-prev' : 'qin-next');
+    card.classList.remove('snap');
+    void card.offsetWidth;
+    card.classList.add('snap');
+    setTimeout(() => card.classList.remove('snap'), 420);
   }
   function closeSheets() {
     $('#mask').classList.remove('on');
@@ -135,6 +180,40 @@
     const limit = Number(state.set.limit) || 0;
     $('#timer').textContent = timerText(sec);
     $('#timer').classList.toggle('limit', !!limit && limit - sec <= 10);
+  }
+
+  /* 題目卡高度統一：量出當前寬度下最高的卡，取其九成（向下取 4px），
+     短題同高、長題自然撐高。兩種語言各自量，切語言不用再等。 */
+  const qh = { zh: 0, en: 0 };
+  function measureCardHeights() {
+    const card = $('#teacherCard');
+    const host = card.parentElement;
+    if (!card || !host) return;
+    const clone = card.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    clone.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;min-height:0;height:auto';
+    clone.style.width = Math.max(240, card.getBoundingClientRect().width) + 'px';
+    host.appendChild(clone);
+    const qt = clone.querySelector('.qtext');
+    const qp = clone.querySelector('.probe');
+    ['zh', 'en'].forEach(lang => {
+      let max = 0;
+      ITEMS.forEach(it => {
+        qt.textContent = it[lang];
+        const probe = it[lang === 'zh' ? 'probeZh' : 'probeEn'] || '';
+        qp.textContent = probe;
+        qp.hidden = !probe;
+        max = Math.max(max, clone.getBoundingClientRect().height);
+      });
+      qh[lang] = Math.max(132, Math.floor((max * 0.9) / 4) * 4);
+    });
+    clone.remove();
+    applyCardHeight();
+  }
+  function applyCardHeight() {
+    const card = $('#teacherCard');
+    if (card) card.style.minHeight = qh[state.lang] ? qh[state.lang] + 'px' : '';
   }
 
   function renderQuestion() {
@@ -239,6 +318,7 @@
 
   function renderAll() {
     applyChrome();
+    applyCardHeight();
     renderQuestion();
     renderDemo();
     updateDock();
@@ -734,6 +814,12 @@
       if (e.key === 'ArrowLeft') goPanel(curPanel - 1);
     });
     window.addEventListener('pagehide', () => { if (rec.active) stopRec(true); });
+    /* 轉向／改變視窗大小：重新量卡高（去抖），量完即時套用 */
+    let rzTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(rzTimer);
+      rzTimer = setTimeout(() => { if (ITEMS.length) measureCardHeights(); }, 250);
+    });
   }
 
   /* ---------------- 啟動 ---------------- */
@@ -745,6 +831,9 @@
     $('#deck').scrollTo({ left: 0, behavior: 'auto' });
     try { localStorage.removeItem('si.notes'); } catch (e) {}
     renderAll();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { if (ITEMS.length) measureCardHeights(); }).catch(() => {});
+    }
     $('#bootError').innerHTML = '';
   }
 })();

@@ -246,3 +246,27 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 
 
+
+/* ---------------- 載入畫面 ---------------- */
+.boot-load{
+  position:fixed;inset:0;z-index:90;background:var(--cream);
+  display:grid;place-items:center;opacity:0;transition:opacity .2s ease;
+}
+.boot-load.on{opacity:1}
+.boot-load[hidden]{display:none}
+.boot-load__in{display:flex;flex-direction:column;align-items:center;gap:18px}
+.boot-load__name{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--ink2)}
+.boot-load__bar{width:160px;height:2px;border-radius:2px;background:rgba(31,39,51,.12);overflow:hidden}
+.boot-load__bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s ease}
+
+/* ---------------- 翻題動畫（卡框固定、內文滑入） ---------------- */
+@keyframes qinNext{0%{opacity:0;transform:translateY(22px)}62%{opacity:1;transform:translateY(-3px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes qinPrev{0%{opacity:0;transform:translateY(-22px)}62%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
+.qbody.qin-next{animation:qinNext .34s cubic-bezier(.2,.8,.2,1) both}
+.qbody.qin-prev{animation:qinPrev .34s cubic-bezier(.2,.8,.2,1) both}
+.teacher.snap{animation:cardSnap .34s ease-out}
+@keyframes cardSnap{0%{box-shadow:0 3px 12px -16px rgba(60,50,20,.35)}55%{box-shadow:0 12px 28px -18px rgba(47,99,208,.5)}100%{box-shadow:0 8px 24px -18px rgba(60,50,20,.5)}}
+@media (prefers-reduced-motion: reduce){
+  .qbody.qin-next,.qbody.qin-prev,.teacher.snap{animation:none}
+  .boot-load__bar i{transition:none}
+}

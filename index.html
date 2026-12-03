@@ -12,6 +12,13 @@
 </head>
 <body>
 
+<div class="boot-load" id="bootLoad" hidden aria-live="polite">
+  <div class="boot-load__in">
+    <div class="boot-load__name">升中面試練習</div>
+    <div class="boot-load__bar"><i id="bootBar"></i></div>
+  </div>
+</div>
+
 <div class="deck" id="deck">
 
   <!-- ============ 0 · 練習 ============ -->
@@ -21,8 +28,8 @@
         <h2><span id="groupName">個人資料</span></h2>
       </div>
 
-      <div class="teacher">
-        <div style="flex:1;min-width:0">
+      <div class="teacher" id="teacherCard">
+        <div class="qbody" id="qBody" style="flex:1;min-width:0">
           <div class="who" id="qLabel">問題 A1</div>
           <p class="qtext" id="qText"></p>
           <p class="probe" id="qProbe"></p>
