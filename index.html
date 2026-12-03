@@ -28,11 +28,22 @@
         <h2><span id="groupName">個人資料</span></h2>
       </div>
 
-      <div class="teacher" id="teacherCard">
-        <div class="qbody" id="qBody" style="flex:1;min-width:0">
-          <div class="who" id="qLabel">問題 A1</div>
-          <p class="qtext" id="qText"></p>
-          <p class="probe" id="qProbe"></p>
+      <div class="cardwin" id="cardWin">
+        <div class="cardtrack" id="cardTrack">
+          <div class="teacher" id="teacherCard">
+            <div class="qbody" id="qBody" style="flex:1;min-width:0">
+              <div class="who" id="qLabel">問題 A1</div>
+              <p class="qtext" id="qText"></p>
+              <p class="probe" id="qProbe"></p>
+            </div>
+          </div>
+        </div>
+        <div class="teacher peek" id="peekCard" hidden aria-hidden="true">
+          <div class="qbody" style="flex:1;min-width:0">
+            <div class="who" id="peekLabel"></div>
+            <p class="qtext" id="peekText"></p>
+            <p class="probe" id="peekProbe"></p>
+          </div>
         </div>
       </div>
 

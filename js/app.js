@@ -131,6 +131,15 @@
     const i = ids.indexOf(id);
     return i < 0 ? 0 : i;
   }
+  /* 上下題的鄰居（跟手翻卡要在拖動時就知道會翻到哪一題），到端點回 null */
+  function neighborId(delta) {
+    const ids = roundIds();
+    if (!ids.length) return null;
+    const i = ids.indexOf(state.curId);
+    if (i === -1) return delta > 0 ? ids[0] : ids[ids.length - 1];
+    const j = Math.min(ids.length - 1, Math.max(0, i + delta));
+    return ids[j] === state.curId ? null : ids[j];
+  }
   function goQuestion(id) {
     if (!ITEM_MAP[id]) return;
     if (rec.active) stopRec(true);
@@ -151,10 +160,12 @@
     }
     if (state.curId !== before) animateQuestion(delta > 0 ? 'next' : 'prev');
   }
-  /* 卡框不動、內文依方向滑入；外框只做一次極輕的陰影「磁吸」回應 */
+  /* 卡框不動、內文依方向滑入；外框只做一次 1px 邊線回應 */
+  let skipQin = false;
   function animateQuestion(dir) {
     const body = $('#qBody'), card = $('#teacherCard');
     if (!body || !card) return;
+    if (skipQin) { skipQin = false; return; }
     body.classList.remove('qin-next', 'qin-prev');
     void body.offsetWidth;
     body.classList.add(dir === 'prev' ? 'qin-prev' : 'qin-next');
@@ -185,12 +196,12 @@
     $('#timer').classList.toggle('limit', !!limit && limit - sec <= 10);
   }
 
-  /* 題目卡高度統一：量出當前寬度下最高的卡，取其九成（向下取 4px），
-     短題同高、長題自然撐高。兩種語言各自量，切語言不用再等。 */
+  /* 題目卡高度統一：量出當前寬度下最高的卡，取其全部高度（不再打折），
+     短題同高、長題自然撐高，任何一題都不會被截。兩種語言各自量。 */
   const qh = { zh: 0, en: 0 };
   function measureCardHeights() {
     const card = $('#teacherCard');
-    const host = card.parentElement;
+    const host = card && card.closest('.panel__in');
     if (!card || !host) return;
     const clone = card.cloneNode(true);
     clone.removeAttribute('id');
@@ -209,7 +220,7 @@
         qp.hidden = !probe;
         max = Math.max(max, clone.getBoundingClientRect().height);
       });
-      qh[lang] = Math.max(132, Math.floor((max * 0.9) / 4) * 4);
+      qh[lang] = Math.max(132, Math.floor(max / 4) * 4);
     });
     clone.remove();
     applyCardHeight();
@@ -217,6 +228,38 @@
   function applyCardHeight() {
     const card = $('#teacherCard');
     if (card) card.style.minHeight = qh[state.lang] ? qh[state.lang] + 'px' : '';
+    syncWin();
+  }
+  /* 卡窗高度＝當前卡高度，多出來的部分被裁掉，下一題卡才有「窗外」可待 */
+  function syncWin() {
+    const win = $('#cardWin'), card = $('#teacherCard');
+    if (!win || !card) return;
+    win.style.height = Math.round(card.getBoundingClientRect().height) + 'px';
+  }
+  /* 把「將要翻到的那一題」放進窗外：上滑時停在卡窗下緣，下滑時停在卡窗上緣 */
+  function peekFill(id, dir) {
+    const it = ITEM_MAP[id], peek = $('#peekCard');
+    if (!it || !peek) return false;
+    $('#peekLabel').textContent = T('問題 ' + it.id, 'Question ' + it.id);
+    $('#peekText').textContent = it[state.lang];
+    const probe = t(it, 'probe');
+    $('#peekProbe').textContent = probe;
+    $('#peekProbe').hidden = !probe;
+    peek.style.minHeight = qh[state.lang] ? qh[state.lang] + 'px' : '';
+    const h = $('#cardWin').clientHeight || $('#teacherCard').getBoundingClientRect().height;
+    peek.style.top = (dir > 0 ? h + 12 : -(h + 12)) + 'px';
+    peek.style.transform = 'translate3d(0,0,0)';
+    peek.hidden = false;
+    return true;
+  }
+  function peekReset() {
+    const peek = $('#peekCard'), track = $('#cardTrack');
+    if (peek) { peek.hidden = true; peek.classList.remove('armed'); peek.style.transform = ''; }
+    if (track) {
+      track.style.transition = 'none';
+      track.style.transform = 'translate3d(0,0,0)';
+      track.classList.remove('armed');
+    }
   }
 
   function renderQuestion() {
@@ -249,6 +292,7 @@
     }
     renderSelfCheck();
     updateDock();
+    syncWin();
   }
 
   function renderSelfCheck() {
@@ -708,10 +752,12 @@
     $('#nextQ').addEventListener('click', nextQuestion);
 
     /* 手機／平板（只在題目頁）：向上滑＝下一題，向下滑＝上一題
+       卡片跟手移動、下一題卡即時由窗外滑進來；放手過門檻才翻，否則彈回。
        示範頁的上下滑純粹用來滾動閱讀，不觸發跳題 */
     {
-      const practiceEl = $('#panelPractice');
-      let swipe = null;
+      const practiceEl = $('#panelPractice'), win = $('#cardWin'), track = $('#cardTrack'), peek = $('#peekCard');
+      let g = null;
+      const threshold = h => Math.max(48, h * 0.2);
       const scrollable = (el, dir) => {
         let n = el;
         while (n && n.nodeType === 1) {
@@ -723,21 +769,74 @@
         }
         return null;
       };
+      const winH = () => win.clientHeight || $('#teacherCard').getBoundingClientRect().height;
+      const move = d => {
+        track.style.transform = 'translate3d(0,' + d + 'px,0)';
+        if (!peek.hidden) peek.style.transform = 'translate3d(0,' + d + 'px,0)';
+      };
       practiceEl.addEventListener('touchstart', e => {
-        if (e.touches.length !== 1) { swipe = null; return; }
+        if (e.touches.length !== 1 || e.target.closest('button, a, input')) { g = null; return; }
         const t = e.touches[0];
-        swipe = { x: t.clientX, y: t.clientY, at: Date.now() };
+        track.classList.remove('armed');
+        peek.classList.remove('armed');
+        g = { x: t.clientX, y: t.clientY, at: Date.now(), dy: 0, active: false, dir: 0, target: null, armed: false };
       }, { passive: true });
-      practiceEl.addEventListener('touchend', e => {
-        if (!swipe) return;
-        const s = swipe; swipe = null;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - s.x, dy = t.clientY - s.y;
-        if (Date.now() - s.at > 900) return;
-        if (Math.abs(dy) < 70 || Math.abs(dy) < Math.abs(dx) * 1.6) return;
-        const dir = dy > 0 ? 1 : -1;
-        if (scrollable(e.target, dir)) return;   /* 內容還可上下滾，先讓它滾 */
-        if (dir > 0) { step(-1); goPanel(0); } else nextQuestion();
+      practiceEl.addEventListener('touchmove', e => {
+        if (!g) return;
+        const t = e.touches[0];
+        const dx = t.clientX - g.x, dy = t.clientY - g.y;
+        if (!g.active) {
+          if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx) * 1.25) {
+            if (Math.abs(dx) > 18) g = null;   /* 明顯是左右滑，交給切屏手勢 */
+            return;
+          }
+          g.dir = dy > 0 ? 1 : -1;
+          if (scrollable(e.target, g.dir)) { g = null; return; }   /* 內容還可上下滾，先讓它滾 */
+          g.active = true;
+          g.target = neighborId(-g.dir);
+          track.style.transition = 'none';
+          peek.style.transition = 'none';
+          if (g.target) peekFill(g.target, -g.dir);
+          else peek.hidden = true;
+        }
+        e.preventDefault();
+        g.dy = dy;
+        const h = winH(), lim = h + 16;
+        let d = dy * 0.95;
+        if (!g.target) d = Math.max(-72, Math.min(72, dy * 0.28));   /* 端點：橡筋阻抗 */
+        d = Math.max(-lim, Math.min(lim, d));
+        move(d);
+        const armed = !!g.target && Math.abs(d) >= threshold(h);
+        if (armed !== g.armed) {
+          g.armed = armed;
+          peek.classList.toggle('armed', armed);
+          track.classList.toggle('armed', armed);
+        }
+      }, { passive: false });
+      practiceEl.addEventListener('touchend', () => {
+        if (!g) return;
+        const s = g; g = null;
+        if (!s.active) return;
+        const h = winH();
+        const commit = !!s.target && Math.abs(s.dy) >= threshold(h);
+        const ease = 'transform .26s cubic-bezier(.2,.8,.2,1)';
+        track.style.transition = ease;
+        peek.style.transition = ease;
+        if (commit) {
+          const far = (s.dy > 0 ? 1 : -1) * (h + 12);
+          move(far);
+          setTimeout(() => {
+            skipQin = true;
+            if (s.dir < 0) nextQuestion(); else { step(-1); goPanel(0); }
+            peekReset();
+            syncWin();
+          }, 250);
+        } else {
+          move(0);
+          peek.classList.remove('armed');
+          track.classList.remove('armed');
+          setTimeout(() => { if (!g) { peek.hidden = true; peek.style.transform = ''; } }, 280);
+        }
       }, { passive: true });
     }
 
