@@ -622,13 +622,14 @@
     $('#prevQ').addEventListener('click', () => { step(-1); goPanel(0); });
     $('#nextQ').addEventListener('click', nextQuestion);
 
-    /* 手機／平板：向下滑＝下一題，向上滑＝上一題 */
+    /* 手機／平板（只在題目頁）：向上滑＝下一題，向下滑＝上一題
+       示範頁的上下滑純粹用來滾動閱讀，不觸發跳題 */
     {
-      const deckEl = $('#deck');
+      const practiceEl = $('#panelPractice');
       let swipe = null;
       const scrollable = (el, dir) => {
         let n = el;
-        while (n && n !== deckEl && n.nodeType === 1) {
+        while (n && n.nodeType === 1) {
           const st = getComputedStyle(n);
           if (/(auto|scroll)/.test(st.overflowY) && n.scrollHeight > n.clientHeight + 2) {
             if (dir > 0 ? n.scrollTop > 2 : n.scrollTop + n.clientHeight < n.scrollHeight - 2) return n;
@@ -637,12 +638,12 @@
         }
         return null;
       };
-      deckEl.addEventListener('touchstart', e => {
+      practiceEl.addEventListener('touchstart', e => {
         if (e.touches.length !== 1) { swipe = null; return; }
         const t = e.touches[0];
         swipe = { x: t.clientX, y: t.clientY, at: Date.now() };
       }, { passive: true });
-      deckEl.addEventListener('touchend', e => {
+      practiceEl.addEventListener('touchend', e => {
         if (!swipe) return;
         const s = swipe; swipe = null;
         const t = e.changedTouches[0];
@@ -651,7 +652,7 @@
         if (Math.abs(dy) < 70 || Math.abs(dy) < Math.abs(dx) * 1.6) return;
         const dir = dy > 0 ? 1 : -1;
         if (scrollable(e.target, dir)) return;   /* 內容還可上下滾，先讓它滾 */
-        if (dir > 0) nextQuestion(); else { step(-1); goPanel(0); }
+        if (dir > 0) { step(-1); goPanel(0); } else nextQuestion();
       }, { passive: true });
     }
 
