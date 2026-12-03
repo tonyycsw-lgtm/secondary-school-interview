@@ -3,6 +3,12 @@
 把手機變成「面試練習機」：AI 老師提問 → 學生錄音作答 → 對照示範答案。
 獨立使用，不配任何課本，題號自編（A1–K4）。
 
+## 線上版
+
+<https://tonyycsw-lgtm.github.io/secondary-school-interview/>
+
+手機直接開這個連結即可練習（https 才給麥克風權限），可直接分享給學生／家長。原始碼：<https://github.com/tonyycsw-lgtm/secondary-school-interview>。
+
 ## 開啟
 
 ```powershell
