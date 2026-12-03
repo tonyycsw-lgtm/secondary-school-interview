@@ -8,9 +8,9 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LEVELS = ("brief", "standard", "advance")
-LANGS = ("zh", "en", "yue")
-# 畫面中文必須是書面語；粵語口語只出現在 yue（錄音用）
+LEVELS = ("standard", "advance")
+LANGS = ("zh", "en")
+# 畫面中文必須是書面語；粵語稿已移至 參考/粵語稿備份.json
 SPOKEN_ZH = ("唔", "咩", "嘅", "嗰", "嚟", "睇", "啲", "冇")
 errors, warns = [], []
 
@@ -63,16 +63,12 @@ if d:
             if lang not in LANGS:
                 errors.append("%s 語言鍵錯誤：%s" % (qid, lang))
                 continue
-            # yue 是錄音稿，只有 ask/standard/advance/probe，沒有 brief
-            for lv in (("standard", "advance") if lang == "yue" else LEVELS):
+            # 每題每語言只有 standard / advance / probe
+            for lv in LEVELS:
                 if not str(body.get(lv, "")).strip():
                     errors.append("%s.%s 缺少 %s 版本" % (qid, lang, lv))
             if not str(body.get("probe", "")).strip():
                 errors.append("%s.%s 缺少追問示範（probe）" % (qid, lang))
-            if lang == "yue" and not str(body.get("ask", "")).strip():
-                errors.append("%s.yue 缺少 ask（粵語提問錄音稿）" % qid)
-            if lang == "yue" and not str(body.get("probeQ", "")).strip():
-                warns.append("%s.yue 缺少 probeQ（粵語追問句，ask 音檔會少一句）" % qid)
             if lang == "zh":
                 hits = [w for w in SPOKEN_ZH if w in "".join(str(body.get(k, "")) for k in LEVELS + ("probe",))]
                 if hits:

@@ -27,7 +27,8 @@ def load(name):
 
 def main():
     q = load("questions.json")
-    demos = load("demos.json").get("demos", {})
+    with open(os.path.join(ROOT, "參考", "粵語稿備份.json"), encoding="utf-8") as f:
+        demos = json.load(f).get("demos", {})
 
     md = []
     md.append("# 粵語錄音稿 · 升中面試練習")

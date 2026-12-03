@@ -8,178 +8,501 @@
   },
   "groups": [
     {
-      "id": "A", "zh": "個人資料", "en": "About me",
+      "id": "A",
+      "zh": "個人資料",
+      "en": "About me",
       "items": [
-        { "id": "A1", "zh": "請介紹一下你自己。", "en": "Tell me about yourself.",
-          "probeZh": "你會用哪三個詞形容自己？", "probeEn": "Which three words would you use to describe yourself?" },
-        { "id": "A2", "zh": "請介紹你的家庭。", "en": "Tell me about your family.",
-          "probeZh": "家中誰跟你最親？為什麼？", "probeEn": "Who in your family are you closest to, and why?" },
-        { "id": "A3", "zh": "你每天通常幾點起床？", "en": "What time do you usually get up?",
-          "probeZh": "你覺得這個時間合適嗎？", "probeEn": "Do you think that is a good time to get up?" },
-        { "id": "A4", "zh": "你喜歡吃什麼食物？為什麼？", "en": "What food do you like, and why?",
-          "probeZh": "你會自己煮嗎？", "probeEn": "Can you cook it yourself?" },
-        { "id": "A5", "zh": "你認為自己是活潑還是害羞的人？", "en": "Would you say you are outgoing or shy?",
-          "probeZh": "可以舉一個例子嗎？", "probeEn": "Could you give me an example?" },
-        { "id": "A6", "zh": "你最喜歡哪個節日？為什麼？", "en": "Which festival do you like most, and why?",
-          "probeZh": "你們家會怎樣慶祝？", "probeEn": "How does your family celebrate it?" }
+        {
+          "id": "A1",
+          "zh": "請介紹一下你自己。",
+          "en": "Tell me about yourself.",
+          "probeZh": "你會用哪三個詞形容自己？",
+          "probeEn": "Which three words would you use to describe yourself?"
+        },
+        {
+          "id": "A2",
+          "zh": "請介紹你的家庭。",
+          "en": "Tell me about your family.",
+          "probeZh": "家中誰跟你最親？為什麼？",
+          "probeEn": "Who in your family are you closest to, and why?"
+        },
+        {
+          "id": "A3",
+          "zh": "你每天通常幾點起床？",
+          "en": "What time do you usually get up?",
+          "probeZh": "你覺得這個時間合適嗎？",
+          "probeEn": "Do you think that is a good time to get up?"
+        },
+        {
+          "id": "A4",
+          "zh": "你喜歡吃什麼食物？為什麼？",
+          "en": "What food do you like, and why?",
+          "probeZh": "你會自己煮嗎？",
+          "probeEn": "Can you cook it yourself?"
+        },
+        {
+          "id": "A5",
+          "zh": "你認為自己是活潑還是害羞的人？",
+          "en": "Would you say you are outgoing or shy?",
+          "probeZh": "可以舉一個例子嗎？",
+          "probeEn": "Could you give me an example?"
+        },
+        {
+          "id": "A6",
+          "zh": "你最喜歡哪個節日？為什麼？",
+          "en": "Which festival do you like most, and why?",
+          "probeZh": "你們家會怎樣慶祝？",
+          "probeEn": "How does your family celebrate it?"
+        }
       ]
     },
     {
-      "id": "B", "zh": "小學生活", "en": "Primary school life",
+      "id": "B",
+      "zh": "小學生活",
+      "en": "Primary school life",
       "items": [
-        { "id": "B1", "zh": "你就讀哪一所小學？", "en": "What is the name of your primary school?",
-          "probeZh": "學校最出名的是什麼？", "probeEn": "What is your school best known for?" },
-        { "id": "B2", "zh": "請介紹你就讀的小學。", "en": "Tell me about your primary school.",
-          "probeZh": "你最喜歡學校哪個地方？", "probeEn": "Which place in your school do you like most?" },
-        { "id": "B3", "zh": "你喜歡現在的小學嗎？你對它有甚麼感受？", "en": "Do you enjoy going to your school? How do you feel about it?",
-          "probeZh": "如果有一件事可以改變，你會改什麼？", "probeEn": "If you could change one thing about it, what would it be?" },
-        { "id": "B4", "zh": "請介紹你的校園生活。", "en": "Describe your school life.",
-          "probeZh": "你一天最忙的是哪段時間？", "probeEn": "Which part of your day is the busiest?" },
-        { "id": "B5", "zh": "你在小學參加過哪些活動？", "en": "What activities have you taken part in at primary school?",
-          "probeZh": "哪一項對你影響最大？", "probeEn": "Which one has influenced you the most?" },
-        { "id": "B6", "zh": "請介紹一個你做過的專題研習。", "en": "Tell me about a project you have done.",
-          "probeZh": "過程中最難的是什麼？", "probeEn": "What was the hardest part of the process?" }
+        {
+          "id": "B1",
+          "zh": "你就讀哪一所小學？",
+          "en": "What is the name of your primary school?",
+          "probeZh": "學校最出名的是什麼？",
+          "probeEn": "What is your school best known for?"
+        },
+        {
+          "id": "B2",
+          "zh": "請介紹你就讀的小學。",
+          "en": "Tell me about your primary school.",
+          "probeZh": "你最喜歡學校哪個地方？",
+          "probeEn": "Which place in your school do you like most?"
+        },
+        {
+          "id": "B3",
+          "zh": "你喜歡現在的小學嗎？你對它有甚麼感受？",
+          "en": "Do you enjoy going to your school? How do you feel about it?",
+          "probeZh": "如果有一件事可以改變，你會改什麼？",
+          "probeEn": "If you could change one thing about it, what would it be?"
+        },
+        {
+          "id": "B4",
+          "zh": "請介紹你的校園生活。",
+          "en": "Describe your school life.",
+          "probeZh": "你一天最忙的是哪段時間？",
+          "probeEn": "Which part of your day is the busiest?"
+        },
+        {
+          "id": "B5",
+          "zh": "你在小學參加過哪些活動？",
+          "en": "What activities have you taken part in at primary school?",
+          "probeZh": "哪一項對你影響最大？",
+          "probeEn": "Which one has influenced you the most?"
+        },
+        {
+          "id": "B6",
+          "zh": "請介紹一個你做過的專題研習。",
+          "en": "Tell me about a project you have done.",
+          "probeZh": "過程中最難的是什麼？",
+          "probeEn": "What was the hardest part of the process?"
+        }
       ]
     },
     {
-      "id": "C", "zh": "學習與校內表現", "en": "Learning and performance",
+      "id": "C",
+      "zh": "學習與校內表現",
+      "en": "Learning and performance",
       "items": [
-        { "id": "C1", "zh": "你最喜歡哪一科？為什麼？", "en": "What is your favourite subject, and why?",
-          "probeZh": "這一科最有趣的一課是怎樣的？", "probeEn": "What was the most interesting lesson in that subject?" },
-        { "id": "C2", "zh": "除了最喜歡的科目，你還喜歡哪些科目？", "en": "Apart from your favourite subject, which other subjects do you enjoy?",
-          "probeZh": "它們有共通點嗎？", "probeEn": "Do they have anything in common?" },
-        { "id": "C3", "zh": "哪一科的成績最好？", "en": "Which subject do you do best in?",
-          "probeZh": "你是怎樣把它讀好的？", "probeEn": "How did you get good at it?" },
-        { "id": "C4", "zh": "你通常何時、在哪裡做功課？", "en": "When and where do you usually do your homework?",
-          "probeZh": "遇到不明白的題目，你會怎樣做？", "probeEn": "What do you do when a question puzzles you?" },
-        { "id": "C5", "zh": "你得過哪些獎項？", "en": "Have you won any awards or prizes?",
-          "probeZh": "為了這個獎，你付出過什麼？", "probeEn": "What did you put into winning it?" },
-        { "id": "C6", "zh": "你最喜歡哪位老師？為什麼敬重他？", "en": "Who is your favourite teacher, and why do you look up to them?",
-          "probeZh": "他影響了你哪一點？", "probeEn": "How has that teacher changed you?" }
+        {
+          "id": "C1",
+          "zh": "你最喜歡哪一科？為什麼？",
+          "en": "What is your favourite subject, and why?",
+          "probeZh": "這一科最有趣的一課是怎樣的？",
+          "probeEn": "What was the most interesting lesson in that subject?"
+        },
+        {
+          "id": "C2",
+          "zh": "除了最喜歡的科目，你還喜歡哪些科目？",
+          "en": "Apart from your favourite subject, which other subjects do you enjoy?",
+          "probeZh": "它們有共通點嗎？",
+          "probeEn": "Do they have anything in common?"
+        },
+        {
+          "id": "C3",
+          "zh": "哪一科的成績最好？",
+          "en": "Which subject do you do best in?",
+          "probeZh": "你是怎樣把它讀好的？",
+          "probeEn": "How did you get good at it?"
+        },
+        {
+          "id": "C4",
+          "zh": "你通常何時、在哪裡做功課？",
+          "en": "When and where do you usually do your homework?",
+          "probeZh": "遇到不明白的題目，你會怎樣做？",
+          "probeEn": "What do you do when a question puzzles you?"
+        },
+        {
+          "id": "C5",
+          "zh": "你得過哪些獎項？",
+          "en": "Have you won any awards or prizes?",
+          "probeZh": "為了這個獎，你付出過什麼？",
+          "probeEn": "What did you put into winning it?"
+        },
+        {
+          "id": "C6",
+          "zh": "你最喜歡哪位老師？為什麼敬重他？",
+          "en": "Who is your favourite teacher, and why do you look up to them?",
+          "probeZh": "他影響了你哪一點？",
+          "probeEn": "How has that teacher changed you?"
+        }
       ]
     },
     {
-      "id": "D", "zh": "閱讀", "en": "Reading",
+      "id": "D",
+      "zh": "閱讀",
+      "en": "Reading",
       "items": [
-        { "id": "D1", "zh": "你有閱讀的習慣嗎？為什麼？", "en": "Do you have a habit of reading? Why?",
-          "probeZh": "你通常在什麼時候看書？", "probeEn": "When do you usually read?" },
-        { "id": "D2", "zh": "你喜歡看什麼類型的書？為什麼？", "en": "What kinds of books do you like, and why?",
-          "probeZh": "可以說說最近看的一本嗎？", "probeEn": "Could you tell me about one you have read recently?" },
-        { "id": "D3", "zh": "你有閱讀英文書的習慣嗎？", "en": "Do you read English books?",
-          "probeZh": "遇到生字你會怎樣處理？", "probeEn": "What do you do when you meet a new word?" },
-        { "id": "D4", "zh": "你最喜歡哪一本書？請介紹內容和你的感受。", "en": "What is your favourite book? Tell me about it and how it made you feel.",
-          "probeZh": "你會推薦給誰看？", "probeEn": "Who would you recommend it to?" },
-        { "id": "D5", "zh": "你多久去一次圖書館？", "en": "How often do you go to the library?",
-          "probeZh": "你多數借什麼書？", "probeEn": "What kind of books do you usually borrow?" }
+        {
+          "id": "D1",
+          "zh": "你有閱讀的習慣嗎？為什麼？",
+          "en": "Do you have a habit of reading? Why?",
+          "probeZh": "你通常在什麼時候看書？",
+          "probeEn": "When do you usually read?"
+        },
+        {
+          "id": "D2",
+          "zh": "你喜歡看什麼類型的書？為什麼？",
+          "en": "What kinds of books do you like, and why?",
+          "probeZh": "可以說說最近看的一本嗎？",
+          "probeEn": "Could you tell me about one you have read recently?"
+        },
+        {
+          "id": "D3",
+          "zh": "你有閱讀英文書的習慣嗎？",
+          "en": "Do you read English books?",
+          "probeZh": "遇到生字你會怎樣處理？",
+          "probeEn": "What do you do when you meet a new word?"
+        },
+        {
+          "id": "D4",
+          "zh": "你最喜歡哪一本書？請介紹內容和你的感受。",
+          "en": "What is your favourite book? Tell me about it and how it made you feel.",
+          "probeZh": "你會推薦給誰看？",
+          "probeEn": "Who would you recommend it to?"
+        },
+        {
+          "id": "D5",
+          "zh": "你多久去一次圖書館？",
+          "en": "How often do you go to the library?",
+          "probeZh": "你多數借什麼書？",
+          "probeEn": "What kind of books do you usually borrow?"
+        }
       ]
     },
     {
-      "id": "E", "zh": "興趣與活動", "en": "Interests and activities",
+      "id": "E",
+      "zh": "興趣與活動",
+      "en": "Interests and activities",
       "items": [
-        { "id": "E1", "zh": "你有什麼興趣或嗜好？", "en": "What are your hobbies?",
-          "probeZh": "你玩了多久？", "probeEn": "How long have you been doing that?" },
-        { "id": "E2", "zh": "課餘時間你通常做什麼？", "en": "What do you usually do in your spare time?",
-          "probeZh": "平日與週末的安排有分別嗎？", "probeEn": "Is your weekday routine different from your weekend?" },
-        { "id": "E3", "zh": "放學後你會做什麼？", "en": "What do you do after school?",
-          "probeZh": "你怎樣安排先後次序？", "probeEn": "How do you decide what to do first?" },
-        { "id": "E4", "zh": "週末或假日，你會和家人做哪些活動？", "en": "What do you do with your family at weekends?",
-          "probeZh": "這些活動有什麼特別？", "probeEn": "What makes those activities special?" },
-        { "id": "E5", "zh": "你有參加課外活動嗎？最喜歡哪一項？", "en": "Do you take part in any extracurricular activities? Which do you enjoy most?",
-          "probeZh": "你從中學到了什麼？", "probeEn": "What have you learned from it?" },
-        { "id": "E6", "zh": "你有玩樂器嗎？最享受或最困難的是什麼？", "en": "Do you play any musical instruments? What do you enjoy or find difficult?",
-          "probeZh": "你考過級嗎？", "probeEn": "Have you taken any graded exams?" },
-        { "id": "E7", "zh": "你有參加校內運動嗎？喜歡或不喜歡什麼？", "en": "Do you play any sports at school? What do you like or dislike about it?",
-          "probeZh": "你從運動中得到什麼？", "probeEn": "What do you gain from sport?" }
+        {
+          "id": "E1",
+          "zh": "你有什麼興趣或嗜好？",
+          "en": "What are your hobbies?",
+          "probeZh": "你玩了多久？",
+          "probeEn": "How long have you been doing that?"
+        },
+        {
+          "id": "E2",
+          "zh": "課餘時間你通常做什麼？",
+          "en": "What do you usually do in your spare time?",
+          "probeZh": "平日與週末的安排有分別嗎？",
+          "probeEn": "Is your weekday routine different from your weekend?"
+        },
+        {
+          "id": "E3",
+          "zh": "放學後你會做什麼？",
+          "en": "What do you do after school?",
+          "probeZh": "你怎樣安排先後次序？",
+          "probeEn": "How do you decide what to do first?"
+        },
+        {
+          "id": "E4",
+          "zh": "週末或假日，你會和家人做哪些活動？",
+          "en": "What do you do with your family at weekends?",
+          "probeZh": "這些活動有什麼特別？",
+          "probeEn": "What makes those activities special?"
+        },
+        {
+          "id": "E5",
+          "zh": "你有參加課外活動嗎？最喜歡哪一項？",
+          "en": "Do you take part in any extracurricular activities? Which do you enjoy most?",
+          "probeZh": "你從中學到了什麼？",
+          "probeEn": "What have you learned from it?"
+        },
+        {
+          "id": "E6",
+          "zh": "你有玩樂器嗎？最享受或最困難的是什麼？",
+          "en": "Do you play any musical instruments? What do you enjoy or find difficult?",
+          "probeZh": "你考過級嗎？",
+          "probeEn": "Have you taken any graded exams?"
+        },
+        {
+          "id": "E7",
+          "zh": "你有參加校內運動嗎？喜歡或不喜歡什麼？",
+          "en": "Do you play any sports at school? What do you like or dislike about it?",
+          "probeZh": "你從運動中得到什麼？",
+          "probeEn": "What do you gain from sport?"
+        }
       ]
     },
     {
-      "id": "F", "zh": "媒體與生活", "en": "Media and daily life",
+      "id": "F",
+      "zh": "媒體與生活",
+      "en": "Media and daily life",
       "items": [
-        { "id": "F1", "zh": "你多久看一次電視？", "en": "How often do you watch television?",
-          "probeZh": "你多數看什麼頻道？", "probeEn": "Which channels do you usually watch?" },
-        { "id": "F2", "zh": "你最喜歡哪個電視節目？為什麼？", "en": "What is your favourite TV programme, and why?",
-          "probeZh": "這個節目教了你什麼？", "probeEn": "What has that programme taught you?" },
-        { "id": "F3", "zh": "你喜歡上網嗎？多久玩一次遊戲？", "en": "Do you enjoy going online? How often do you play computer or video games?",
-          "probeZh": "你怎樣防止自己玩太久？", "probeEn": "How do you stop yourself playing for too long?" },
-        { "id": "F4", "zh": "你常去哪些網站？為什麼？", "en": "Which websites do you visit regularly, and why?",
-          "probeZh": "你怎樣判斷網站內容可信？", "probeEn": "How do you judge whether a website is reliable?" },
-        { "id": "F5", "zh": "你如何分配學習和玩遊戲的時間？", "en": "How do you balance study time and game time?",
-          "probeZh": "你有試過失控嗎？", "probeEn": "Have you ever lost control of your time?" },
-        { "id": "F6", "zh": "你有收集郵票或其他東西嗎？", "en": "Do you collect stamps or anything else?",
-          "probeZh": "你最珍貴的是哪一件？", "probeEn": "Which item is the most precious to you?" }
+        {
+          "id": "F1",
+          "zh": "你多久看一次電視？",
+          "en": "How often do you watch television?",
+          "probeZh": "你多數看什麼頻道？",
+          "probeEn": "Which channels do you usually watch?"
+        },
+        {
+          "id": "F2",
+          "zh": "你最喜歡哪個電視節目？為什麼？",
+          "en": "What is your favourite TV programme, and why?",
+          "probeZh": "這個節目教了你什麼？",
+          "probeEn": "What has that programme taught you?"
+        },
+        {
+          "id": "F3",
+          "zh": "你喜歡上網嗎？多久玩一次遊戲？",
+          "en": "Do you enjoy going online? How often do you play computer or video games?",
+          "probeZh": "你怎樣防止自己玩太久？",
+          "probeEn": "How do you stop yourself playing for too long?"
+        },
+        {
+          "id": "F4",
+          "zh": "你常去哪些網站？為什麼？",
+          "en": "Which websites do you visit regularly, and why?",
+          "probeZh": "你怎樣判斷網站內容可信？",
+          "probeEn": "How do you judge whether a website is reliable?"
+        },
+        {
+          "id": "F5",
+          "zh": "你如何分配學習和玩遊戲的時間？",
+          "en": "How do you balance study time and game time?",
+          "probeZh": "你有試過失控嗎？",
+          "probeEn": "Have you ever lost control of your time?"
+        },
+        {
+          "id": "F6",
+          "zh": "你有收集郵票或其他東西嗎？",
+          "en": "Do you collect stamps or anything else?",
+          "probeZh": "你最珍貴的是哪一件？",
+          "probeEn": "Which item is the most precious to you?"
+        }
       ]
     },
     {
-      "id": "G", "zh": "升學與志向", "en": "School choice and goals",
+      "id": "G",
+      "zh": "升學與志向",
+      "en": "School choice and goals",
       "items": [
-        { "id": "G1", "zh": "你為什麼希望入讀本校？", "en": "Why do you want to join our school?",
-          "probeZh": "你認識本校的舊生嗎？", "probeEn": "Do you know anyone who studies here?" },
-        { "id": "G2", "zh": "你對本校有多少認識？", "en": "What do you know about our school?",
-          "probeZh": "你最欣賞本校哪一點？", "probeEn": "What impresses you most about our school?" },
-        { "id": "G3", "zh": "你為什麼認為自己適合本校？", "en": "Why do you think you are a good fit for our school?",
-          "probeZh": "你覺得自己哪一項特質最有用？", "probeEn": "Which quality of yours would help most?" },
-        { "id": "G4", "zh": "如果入讀，你期望達成什麼？", "en": "What do you hope to achieve here?",
-          "probeZh": "你會怎樣開始？", "probeEn": "How would you begin?" },
-        { "id": "G5", "zh": "如果可以向學校問一個問題，你會問什麼？", "en": "If you could ask our school one question, what would it be?",
-          "probeZh": "為什麼想問這一條？", "probeEn": "Why that question?" },
-        { "id": "G6", "zh": "你的志願是什麼？長大後想做什麼？", "en": "What are your ambitions? What would you like to do when you grow up?",
-          "probeZh": "為了它，你現在做什麼準備？", "probeEn": "What are you doing now to prepare for it?" }
+        {
+          "id": "G1",
+          "zh": "你為什麼希望入讀本校？",
+          "en": "Why do you want to join our school?",
+          "probeZh": "你認識本校的舊生嗎？",
+          "probeEn": "Do you know anyone who studies here?"
+        },
+        {
+          "id": "G2",
+          "zh": "你對本校有多少認識？",
+          "en": "What do you know about our school?",
+          "probeZh": "你最欣賞本校哪一點？",
+          "probeEn": "What impresses you most about our school?"
+        },
+        {
+          "id": "G3",
+          "zh": "你為什麼認為自己適合本校？",
+          "en": "Why do you think you are a good fit for our school?",
+          "probeZh": "你覺得自己哪一項特質最有用？",
+          "probeEn": "Which quality of yours would help most?"
+        },
+        {
+          "id": "G4",
+          "zh": "如果入讀，你期望達成什麼？",
+          "en": "What do you hope to achieve here?",
+          "probeZh": "你會怎樣開始？",
+          "probeEn": "How would you begin?"
+        },
+        {
+          "id": "G5",
+          "zh": "如果可以向學校問一個問題，你會問什麼？",
+          "en": "If you could ask our school one question, what would it be?",
+          "probeZh": "為什麼想問這一條？",
+          "probeEn": "Why that question?"
+        },
+        {
+          "id": "G6",
+          "zh": "你的志願是什麼？長大後想做什麼？",
+          "en": "What are your ambitions? What would you like to do when you grow up?",
+          "probeZh": "為了它，你現在做什麼準備？",
+          "probeEn": "What are you doing now to prepare for it?"
+        }
       ]
     },
     {
-      "id": "H", "zh": "通勤與獨立", "en": "Commuting and independence",
+      "id": "H",
+      "zh": "通勤與獨立",
+      "en": "Commuting and independence",
       "items": [
-        { "id": "H1", "zh": "你打算每天怎樣上學？車程多久？", "en": "How will you commute to school, and how long does it take?",
-          "probeZh": "這條路線你走過嗎？", "probeEn": "Have you travelled that route before?" },
-        { "id": "H2", "zh": "如果錯過慣常的巴士或地鐵，你會怎樣安排？", "en": "What would you do if you missed your usual bus or train?",
-          "probeZh": "你有後備路線嗎？", "probeEn": "Do you have a backup route?" },
-        { "id": "H3", "zh": "你會怎樣利用車程？", "en": "How would you use your travel time?",
-          "probeZh": "在車上可以做到什麼？", "probeEn": "What can you actually get done on the way?" },
-        { "id": "H4", "zh": "你習慣自己出行，還是由父母接送？", "en": "Do you travel independently, or do your parents take you?",
-          "probeZh": "你第一次自己出門是幾時？", "probeEn": "When did you first travel on your own?" },
-        { "id": "H5", "zh": "車程變長時，你會怎樣調整作息？", "en": "How would you adjust your routine for a longer commute?",
-          "probeZh": "你會少睡一點，還是少玩一點？", "probeEn": "Would you sleep less, or play less?" }
+        {
+          "id": "H1",
+          "zh": "你打算每天怎樣上學？車程多久？",
+          "en": "How will you commute to school, and how long does it take?",
+          "probeZh": "這條路線你走過嗎？",
+          "probeEn": "Have you travelled that route before?"
+        },
+        {
+          "id": "H2",
+          "zh": "如果錯過慣常的巴士或地鐵，你會怎樣安排？",
+          "en": "What would you do if you missed your usual bus or train?",
+          "probeZh": "你有後備路線嗎？",
+          "probeEn": "Do you have a backup route?"
+        },
+        {
+          "id": "H3",
+          "zh": "你會怎樣利用車程？",
+          "en": "How would you use your travel time?",
+          "probeZh": "在車上可以做到什麼？",
+          "probeEn": "What can you actually get done on the way?"
+        },
+        {
+          "id": "H4",
+          "zh": "你習慣自己出行，還是由父母接送？",
+          "en": "Do you travel independently, or do your parents take you?",
+          "probeZh": "你第一次自己出門是幾時？",
+          "probeEn": "When did you first travel on your own?"
+        },
+        {
+          "id": "H5",
+          "zh": "車程變長時，你會怎樣調整作息？",
+          "en": "How would you adjust your routine for a longer commute?",
+          "probeZh": "你會少睡一點，還是少玩一點？",
+          "probeEn": "Would you sleep less, or play less?"
+        }
       ]
     },
     {
-      "id": "I", "zh": "展望", "en": "Looking ahead",
+      "id": "I",
+      "zh": "展望",
+      "en": "Looking ahead",
       "items": [
-        { "id": "I1", "zh": "你對升讀中學有什麼期望？", "en": "What are your expectations for secondary school?",
-          "probeZh": "你會怎樣令中學生活更充實？", "probeEn": "How will you make your secondary school life fuller?" }
+        {
+          "id": "I1",
+          "zh": "你對升讀中學有什麼期望？",
+          "en": "What are your expectations for secondary school?",
+          "probeZh": "你會怎樣令中學生活更充實？",
+          "probeEn": "How will you make your secondary school life fuller?"
+        }
       ]
     },
     {
-      "id": "J", "zh": "自我認識與反思", "en": "Self-awareness",
+      "id": "J",
+      "zh": "自我認識與反思",
+      "en": "Self-awareness",
       "items": [
-        { "id": "J1", "zh": "你覺得自己有甚麼缺點？你付出過甚麼努力去克服？", "en": "What is a weakness of yours, and what have you done to overcome it?",
-          "probeZh": "現在改善了沒有？", "probeEn": "Is it better now?" },
-        { "id": "J2", "zh": "你最強和最弱的科目是甚麼？你怎樣改善弱項？", "en": "Which subject is your strongest and which is your weakest? How are you improving the weak one?",
-          "probeZh": "你向誰求助？", "probeEn": "Who do you ask for help?" },
-        { "id": "J3", "zh": "請分享你在小學最難忘的經歷。", "en": "Please share your most unforgettable experience in primary school.",
-          "probeZh": "這件事改變了你什麼？", "probeEn": "How did it change you?" },
-        { "id": "J4", "zh": "你從課外活動或義工服務中學到甚麼？", "en": "What have you learned from extracurricular activities or volunteering?",
-          "probeZh": "你會繼續做嗎？", "probeEn": "Will you keep doing it?" },
-        { "id": "J5", "zh": "平時你會做甚麼來減壓？", "en": "What do you do to relieve stress?",
-          "probeZh": "有效嗎？", "probeEn": "Does it work?" },
-        { "id": "J6", "zh": "你平時會幫忙做甚麼家務？", "en": "What housework do you help with at home?",
-          "probeZh": "家人有沒有因此讚你？", "probeEn": "Has your family thanked you for it?" },
-        { "id": "J7", "zh": "請介紹你最好的朋友。", "en": "Please tell me about your best friend.",
-          "probeZh": "你們怎樣認識？", "probeEn": "How did you meet?" },
-        { "id": "J8", "zh": "你會怎樣適應中學的全英文教學？", "en": "How would you adapt to learning all subjects in English?",
-          "probeZh": "你現在有甚麼準備？", "probeEn": "What are you doing to prepare now?" }
+        {
+          "id": "J1",
+          "zh": "你覺得自己有甚麼缺點？你付出過甚麼努力去克服？",
+          "en": "What is a weakness of yours, and what have you done to overcome it?",
+          "probeZh": "現在改善了沒有？",
+          "probeEn": "Is it better now?"
+        },
+        {
+          "id": "J2",
+          "zh": "你最強和最弱的科目是甚麼？你怎樣改善弱項？",
+          "en": "Which subject is your strongest and which is your weakest? How are you improving the weak one?",
+          "probeZh": "你向誰求助？",
+          "probeEn": "Who do you ask for help?"
+        },
+        {
+          "id": "J3",
+          "zh": "請分享你在小學最難忘的經歷。",
+          "en": "Please share your most unforgettable experience in primary school.",
+          "probeZh": "這件事改變了你什麼？",
+          "probeEn": "How did it change you?"
+        },
+        {
+          "id": "J4",
+          "zh": "你從課外活動或義工服務中學到甚麼？",
+          "en": "What have you learned from extracurricular activities or volunteering?",
+          "probeZh": "你會繼續做嗎？",
+          "probeEn": "Will you keep doing it?"
+        },
+        {
+          "id": "J5",
+          "zh": "平時你會做甚麼來減壓？",
+          "en": "What do you do to relieve stress?",
+          "probeZh": "有效嗎？",
+          "probeEn": "Does it work?"
+        },
+        {
+          "id": "J6",
+          "zh": "你平時會幫忙做甚麼家務？",
+          "en": "What housework do you help with at home?",
+          "probeZh": "家人有沒有因此讚你？",
+          "probeEn": "Has your family thanked you for it?"
+        },
+        {
+          "id": "J7",
+          "zh": "請介紹你最好的朋友。",
+          "en": "Please tell me about your best friend.",
+          "probeZh": "你們怎樣認識？",
+          "probeEn": "How did you meet?"
+        },
+        {
+          "id": "J8",
+          "zh": "你會怎樣適應中學的全英文教學？",
+          "en": "How would you adapt to learning all subjects in English?",
+          "probeZh": "你現在有甚麼準備？",
+          "probeEn": "What are you doing to prepare now?"
+        }
       ]
     },
     {
-      "id": "K", "zh": "時事與價值", "en": "Issues and values", "advanced": true,
+      "id": "K",
+      "zh": "時事與價值",
+      "en": "Issues and values",
+      "advanced": true,
       "items": [
-        { "id": "K1", "zh": "你有沒有用社交平台？你覺得它對年輕人有甚麼好處和壞處？", "en": "Do you use social media? What are its benefits and drawbacks for young people?",
-          "probeZh": "你自己怎樣用？", "probeEn": "How do you use it yourself?" },
-        { "id": "K2", "zh": "你覺得家長應不應該限制子女用手機的時間？", "en": "Should parents limit the time their children spend on phones?",
-          "probeZh": "如果由你自己管，你會怎樣定規矩？", "probeEn": "If you set the rule yourself, what would it be?" },
-        { "id": "K3", "zh": "你有沒有看新聞的習慣？最近有哪則新聞令你印象深刻？", "en": "Do you follow the news? Which recent story impressed you most?",
-          "probeZh": "你對這件事有甚麼看法？", "probeEn": "What is your view on it?" },
-        { "id": "K4", "zh": "你覺得科技發達會不會影響人與人之間的溝通？", "en": "Has technology affected the way people communicate?",
-          "probeZh": "你自己有沒有受影響？", "probeEn": "Has it affected you personally?" }
+        {
+          "id": "K1",
+          "zh": "你有沒有用社交平台？你覺得它對年輕人有甚麼好處和壞處？",
+          "en": "Do you use social media? What are its benefits and drawbacks for young people?",
+          "probeZh": "你自己怎樣用？",
+          "probeEn": "How do you use it yourself?"
+        },
+        {
+          "id": "K2",
+          "zh": "你覺得家長應不應該限制子女用手機的時間？",
+          "en": "Should parents limit the time their children spend on phones?",
+          "probeZh": "如果由你自己管，你會怎樣定規矩？",
+          "probeEn": "If you set the rule yourself, what would it be?"
+        },
+        {
+          "id": "K3",
+          "zh": "你有沒有看新聞的習慣？最近有哪則新聞令你印象深刻？",
+          "en": "Do you follow the news? Which recent story impressed you most?",
+          "probeZh": "你對這件事有甚麼看法？",
+          "probeEn": "What is your view on it?"
+        },
+        {
+          "id": "K4",
+          "zh": "你覺得科技發達會不會影響人與人之間的溝通？",
+          "en": "Has technology affected the way people communicate?",
+          "probeZh": "你自己有沒有受影響？",
+          "probeEn": "Has it affected you personally?"
+        }
       ]
     }
   ]

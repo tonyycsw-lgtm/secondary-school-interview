@@ -34,7 +34,7 @@ python scripts/serve.py
 ## 資料（要改內容，只改這兩個檔案）
 
 - `data/questions.json`：題組與題目。每題有中文（粵語）與英文題目、一句追問。
-- `data/demos.json`：示範答案，三語各一份，60 題齊全。`zh` 是畫面用的自然書面中文，`en` 是自然英語，兩者都有 brief／standard／advance／probe；`yue` 是錄音用的地道粵語口語，只有 `ask`（提問句）、`standard`、`advance`、`probe`、`probeQ`（粵語追問句），介面不顯示。
+- `data/demos.json`：示範答案，中英各一份，60 題齊全。每份只有 `standard`／`advance`／`probe` 三個欄位（brief 已刪）；`zh` 是畫面用的自然書面中文，`en` 是自然英語。粵語稿已移至 `參考/粵語稿備份.json`，介面與正式資料都不再包含。
 - `data/audio.json`：音檔清單，由 `scripts/build_audio_manifest.py` 掃描 `audio/` 產生，不手寫。
 
 改完跑一次檢查：
@@ -43,7 +43,7 @@ python scripts/serve.py
 python scripts/check_data.py
 ```
 
-它會抓 JSON 語法錯、重複題號、缺版本、缺 `yue.ask`／`probeQ`、音檔路徑不存在，並提示畫面中文是否混入了粵語口語字，以及 data/*.js 是否已同步。
+它會抓 JSON 語法錯、重複題號、缺版本、音檔路徑不存在，並提示畫面中文是否混入了粵語口語字，以及 data/*.js 是否已同步。
 
 ## 音檔
 
@@ -102,7 +102,7 @@ python scripts/build_audio_manifest.py
 ## 現況（v0.1）
 
 - 60 題、11 個題組（A–I 基礎、J 自我反思、K 時事價值）。
-- 60 題 × 中英 2 語言＝ **120 份示範全部完成**；介面只提供「標準／進階」兩檔（brief 舊資料仍保留在 JSON，不顯示）。英文缺錄音時用瀏覽器內建朗讀（英式女聲、0.8 倍速）補上，畫面上不再顯示「Audio pending」。
+- 60 題 × 中英 2 語言＝ **120 份示範全部完成**；每份只有「標準／進階」兩檔，brief 已從資料中刪除。英文缺錄音時用瀏覽器內建朗讀（英式女聲、0.8 倍速）補上，畫面上不再顯示「Audio pending」。
 - 音檔模型已改為三語三軌（yue／cmn／en），示範拆成標準／進階／追問三段；目前 audio/ 仍是空的。英文缺檔用瀏覽器朗讀（英式 Sonia／美式 Aria，0.8 倍速），沒有對應口音時該選項在設定中灰掉不可選。
 - 載入畫面：米色底、中央小字「升中面試練習」＋2px 細進度線（題目／示範／介面三段）；載入少於 250ms 時完全不顯示，避免閃屏。
 - 錄音功能已實測（MediaRecorder，本機不落盤）；「下一題」即標記本題完成，最後一題的按鈕變「完成本輪」並開結算；手機／平板可向下滑跳下一題、向上滑回上一題（與兩顆按鈕等效，內容可滾動時優先讓內容滾）。自評三格暫時隱藏，待日後接 AI 自動測評再換內容。
@@ -123,6 +123,7 @@ scripts/build_audio_manifest.py 掃描 audio/ 產生 data/audio.json 與 audio.j
 scripts/make_recording_script.py 由示範文字產出粵語口語錄音稿
 scripts/import_demos.js 由舊課件遷移示範（一次性工具，可重跑）
 ```
+
 
 
 
