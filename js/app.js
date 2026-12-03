@@ -251,7 +251,7 @@
       return a + r.height + parseFloat(m.marginTop) + parseFloat(m.marginBottom);
     }, 0);
     const avail = panel.clientHeight - pad - others - 6;
-    const cap = Math.min(340, Math.round(panel.clientHeight * 0.5));
+    const cap = Math.min(300, Math.round(panel.clientHeight * 0.46));
     const target = Math.max(base, Math.min(avail, cap));
     card.style.minHeight = Math.round(target) + 'px';   /* 卡面自己吃滿卡窗，不留外面一圈空白 */
     win.style.height = Math.round(target) + 'px';
@@ -375,7 +375,7 @@
     const starred = it && state.stars.has(it.id);
     $('#actStar').classList.toggle('on', !!starred);
     $('#starLbl').textContent = starred ? T('已收藏', 'Starred') : T('收藏', 'Star');
-    $('#langLbl').textContent = state.lang === 'zh' ? '粵語' : 'English';
+    $('#langLbl').textContent = state.lang === 'zh' ? '中文' : 'English';
     $('#actLang').classList.toggle('on', state.lang === 'en');
 
     /* 中文版現時無音檔：圖示固定靜音、不可按；一旦粵語 mp3 到位就自動可用 */
@@ -407,7 +407,7 @@
       if (v) el.textContent = v;
     });
     $('#askBtn').setAttribute('aria-label', zh ? '播放提問' : 'Play question');
-    $('#playRec').textContent = zh ? '▶ 播放' : '▶ Play';
+    $('#playRec').setAttribute('aria-label', zh ? '播放我的錄音' : 'Play my recording');
     $('#prevQ').textContent = zh ? '‹ 上一題' : '‹ Previous';
     $('#nextQ').textContent = zh ? '下一題 ›' : 'Next ›';
   }
@@ -493,7 +493,6 @@
       rec.mr.start();
       setMicIcon(true);
       $('#wave').hidden = false;
-      $('#micHint').textContent = T('正在錄音…再點一下即停止', 'Recording… tap again to stop');
       $('#playRec').hidden = true;
       $('#askBtn').classList.remove('on');
       const limit = Number(state.set.limit) || 0;
@@ -815,10 +814,9 @@
         const t = e.touches[0];
         track.classList.remove('armed');
         peek.classList.remove('armed');
-        /* 分區：起點在標題或卡片＝一定翻題；在麥克風區＝不翻（只讓原生滾動） */
-        const zone = e.target.closest('.micwrap') ? 'none'
-          : (e.target.closest('#cardWin') || e.target.closest('.ph') ? 'flip' : 'auto');
-        g = { x: t.clientX, y: t.clientY, at: Date.now(), dy: 0, active: false, dir: 0, target: null, armed: false, zone };
+        /* 練習頁任何位置上下滑都翻題（按鈕已在上面排除、底欄不在本面板內）；
+           只有極矮機整頁溢出、內容真的還能往該方向滾時，才退回原生滾動 */
+        g = { x: t.clientX, y: t.clientY, at: Date.now(), dy: 0, active: false, dir: 0, target: null, armed: false };
       }, { passive: true });
       practiceEl.addEventListener('touchmove', e => {
         if (!g) return;
@@ -830,8 +828,7 @@
             return;
           }
           g.dir = dy > 0 ? 1 : -1;
-          if (g.zone === 'none') { g = null; return; }   /* 麥克風區不翻題 */
-          if (g.zone === 'auto' && scrollable(e.target, g.dir)) { g = null; return; }   /* 內容還可上下滾，先讓它滾 */
+          if (practiceEl.scrollHeight - practiceEl.clientHeight > 12 && scrollable(e.target, g.dir)) { g = null; return; }
           g.active = true;
           g.target = neighborId(-g.dir);
           track.style.transition = 'none';
