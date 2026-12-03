@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#faf6ec">
+<link rel="icon" href="data:,">
+<meta name="og:title" content="升中面試 · 練習">
+<meta name="og:description" content="AI 老師提問、學生錄音作答、示範對照。">
+<title>升中面試 · 練習</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ============ 0 · 練習 ============ -->
+  <section class="panel" id="panelPractice">
+    <div class="panel__in">
+      <div class="ph">
+        <h2><span id="groupName">個人資料</span></h2>
+      </div>
+
+      <div class="teacher">
+        <div style="flex:1;min-width:0">
+          <div class="who" id="qLabel">問題 A1</div>
+          <p class="qtext" id="qText"></p>
+          <p class="probe" id="qProbe"></p>
+        </div>
+      </div>
+
+      <div class="askrow">
+        <button class="askbtn" id="askBtn">
+          <svg viewBox="0 0 24 24"><path d="M8 5.2l11 6.8-11 6.8z"/></svg>
+          <span>播放</span>
+        </button>
+      </div>
+
+      <div class="micwrap">
+        <div class="timer" id="timer">0:00</div>
+        <button class="mic" id="micBtn" aria-label="開始作答">
+          <svg id="micIcon" viewBox="0 0 24 24"><path d="M12 15.4a4.2 4.2 0 0 0 4.2-4.2V6.2a4.2 4.2 0 1 0-8.4 0v5a4.2 4.2 0 0 0 4.2 4.2z"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 18v3.2M8.6 21.2h6.8" fill="none" stroke="#fff" stroke-width="2"/></svg>
+        </button>
+        <div class="hint" id="micHint"></div>
+        <div class="wave" id="wave" hidden><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="mini play" id="playRec" hidden>▶ 播放</button>
+      </div>
+
+      <!-- 自評格暫時隱藏，待日後接 AI 自動測評再換內容 -->
+      <div class="selfcheck" id="selfcheck" hidden>
+        <button class="chk" data-check="clear"><span class="box">✓</span><span class="lbl" data-zh="咬字清楚" data-en="Clear speech">咬字清楚</span></button>
+        <button class="chk" data-check="full"><span class="box">✓</span><span class="lbl" data-zh="有答案、有原因、有例子" data-en="Answer, reason, example">有答案、有原因、有例子</span></button>
+        <button class="chk" data-check="time"><span class="box">✓</span><span class="lbl" data-zh="講了大約 45 秒至 1 分鐘" data-en="45–60 seconds">講了大約 45 秒至 1 分鐘</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 · 示範 ============ -->
+  <section class="panel" id="panelDemo">
+    <div class="panel__in">
+      <div class="ph">
+        <h2 data-zh="可以怎樣講" data-en="How to answer">可以怎樣講</h2>
+      </div>
+
+      <div class="seg" id="demoSeg">
+        <button data-lv="standard" class="on" data-zh="標準" data-en="Standard">標準</button>
+        <button data-lv="advance" data-zh="進階" data-en="Advanced">進階</button>
+      </div>
+
+      <div class="demo-card" id="demoCard"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 底部控制 ============ -->
+<div class="player">
+  <div class="player__in">
+    <div class="dots">
+      <button class="pnav" id="navL" aria-label="上一屏">‹</button>
+      <div class="dot on" data-p="0"></div>
+      <div class="dot" data-p="1"></div>
+      <button class="pnav" id="navR" aria-label="下一屏">›</button>
+    </div>
+
+    <div class="acts">
+      <button class="act" id="actLang">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.6c2.4 2.3 3.6 5.1 3.6 8.4s-1.2 6.1-3.6 8.4M12 3.6c-2.4 2.3-3.6 5.1-3.6 8.4s1.2 6.1 3.6 8.4"/></svg>
+        <span id="langLbl">語言</span>
+      </button>
+      <button class="act" id="actStar">
+        <svg viewBox="0 0 24 24"><path d="M12 4.4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z"/></svg>
+        <span id="starLbl">收藏</span>
+      </button>
+      <button class="act" id="actAuto">
+        <svg id="icoVol" viewBox="0 0 24 24"><path d="M4.2 9.1h3.3L12.2 5v14l-4.7-4.1H4.2z"/><path d="M15.4 9.4a3.8 3.8 0 0 1 0 5.2" fill="none"/><path d="M18 7.1a7.2 7.2 0 0 1 0 9.8" fill="none"/></svg>
+        <svg id="icoMute" viewBox="0 0 24 24" hidden><path d="M4.2 9.1h3.3L12.2 5v14l-4.7-4.1H4.2z"/><path d="M16.1 9.6l4.4 4.8M20.5 9.6l-4.4 4.8"/></svg>
+        <span id="autoLbl" data-zh="聲音" data-en="Audio">聲音</span>
+      </button>
+      <button class="act" id="actSet">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"/></svg>
+        <span data-zh="設定" data-en="Settings">設定</span>
+      </button>
+      <button class="act" id="actList">
+        <svg viewBox="0 0 24 24"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg>
+        <span data-zh="播放列表" data-en="Playlist">播放列表</span>
+      </button>
+    </div>
+
+    <div class="pbar">
+      <button class="pbtn" id="prevQ">‹ 上一題</button>
+      <div class="pinfo"><b id="posInfo">1 / 60</b></div>
+      <button class="pbtn" id="nextQ">下一題 ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- 語言彈出 -->
+<div class="lang-pop" id="langPop">
+  <button data-lang="zh">粵語</button>
+  <button data-lang="en">English</button>
+</div>
+
+<div class="sheet-mask" id="mask"></div>
+
+<!-- 播放列表 -->
+<div class="sheet" id="listSheet">
+  <div class="sh-head"><h3 data-zh="播放列表" data-en="Playlist">播放列表</h3><button class="x" data-close>✕</button></div>
+  <div class="sh-body">
+    <div class="list-top">
+      <div class="cnt" id="pickCnt"></div>
+      <div class="list-tools">
+        <div class="seg2" id="listFilter">
+          <button data-filter="star" data-zh="顯示收藏" data-en="Starred">顯示收藏</button>
+          <button data-filter="all" data-zh="顯示全部" data-en="All">顯示全部</button>
+        </div>
+        <button class="tool" id="pickBulk" data-zh="全部勾選" data-en="Select all">全部勾選</button>
+      </div>
+      <div class="note" data-zh="勾選題組/題目，開始練習" data-en="Tick a group or questions to start">勾選題組/題目，開始練習</div>
+    </div>
+    <div id="listBody"></div>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div class="sheet" id="setSheet">
+  <div class="sh-head"><h3 data-zh="設定" data-en="Settings">設定</h3><button class="x" data-close>✕</button></div>
+  <div class="sh-body">
+    <div class="set-row">
+      <div><div class="n" data-zh="作答時限" data-en="Answer time limit">作答時限</div><div class="d" data-zh="時間到會自動停止錄音" data-en="Recording stops automatically">時間到會自動停止錄音</div></div>
+      <div class="opts" id="setLimit"></div>
+    </div>
+    <div class="set-row">
+      <div><div class="n" data-zh="英文朗讀" data-en="English reading">英文朗讀</div></div>
+      <div class="seg2" id="setAccent">
+        <button data-accent="gb" data-zh="英式" data-en="British">英式</button>
+        <button data-accent="us" data-zh="美式" data-en="American">美式</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 結算 -->
+<div class="sheet" id="sumSheet">
+  <div class="sh-head"><h3 data-zh="本輪完成" data-en="Round complete">本輪完成</h3><button class="x" data-close>✕</button></div>
+  <div class="sh-body">
+    <div class="sum" id="sumBox"></div>
+  </div>
+</div>
+
+<div id="bootError"></div>
+<script src="data/questions.js"></script>
+<script src="data/demos.js"></script>
+<script src="data/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
+
+
+
+

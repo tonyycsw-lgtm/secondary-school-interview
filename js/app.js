@@ -1,0 +1,752 @@
+/* 升中面試 · 練習
+   資料全部來自 data/questions.json 與 data/demos.json，程式碼不寫死題目。 */
+
+(function () {
+  'use strict';
+
+  const LS = {
+    lang: 'si.lang', cur: 'si.cur', star: 'si.star', pick: 'si.pick',
+    done: 'si.done', set: 'si.set', self: 'si.self',
+    auto: 'si.auto', tts: 'si.accent',
+  };
+  const readLS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const saveLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  const T = (zh, en) => (state.lang === 'zh' ? zh : en);
+  const LEVEL_LABEL = { standard: '標準版', advance: '進階版' };
+  const LEVEL_LABEL_EN = { standard: 'Standard', advance: 'Advanced' };
+  const levelLabel = lv => (state.lang === 'zh' ? LEVEL_LABEL : LEVEL_LABEL_EN)[lv] || lv;
+  const LEVEL_ORDER = ['standard', 'advance'];
+
+  let GROUPS = [], ITEMS = [], ITEM_MAP = {}, DEMOS = {}, AUDIO = {};
+  const savedPicks = readLS(LS.pick, null);
+  let state = {
+    lang: readLS(LS.lang, 'zh'),
+    curId: readLS(LS.cur, '') || 'A1',
+    level: 'standard',
+    stars: new Set(readLS(LS.star, [])),
+    picks: new Set(savedPicks || []),
+    hasSavedPicks: Array.isArray(savedPicks),
+    filter: 'all',
+    done: readLS(LS.done, {}),
+    self: readLS(LS.self, {}),
+    set: Object.assign({ limit: 60 }, readLS(LS.set, {})),
+    accent: readLS(LS.tts, 'gb'),
+    autoPlay: readLS(LS.auto, true),
+  };
+
+  /* 音軌語言跟介面走：中文用粵語（yue）、英文用 en；普通話軌不再提供入口 */
+  const voice = () => (state.lang === 'zh' ? 'yue' : 'en');
+  const audioOf = id => AUDIO[id] || {};
+  const audioIn = (id, voiceCode) => audioOf(id)[voiceCode] || {};
+  const voiceAudio = id => audioIn(id, voice());
+  /* 中文版暫不提供音頻：沒有檔就整顆鈕收起；英文版必有聲（本地 mp3 優先，缺檔用瀏覽器 TTS） */
+  const showPlay = file => !!file || state.lang !== 'zh';
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = s => {
+    s = Math.max(0, Math.floor(s || 0));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  };
+  const cur = () => ITEM_MAP[state.curId];
+  const t = (obj, base) => obj[base + (state.lang === 'zh' ? 'Zh' : 'En')] || obj[base + 'Zh'] || '';
+
+  /* ---------------- 載入 ---------------- */
+  function bootError(msg) {
+    $('#bootError').innerHTML =
+      '<div class="boot"><h2>資料未載入</h2><p>' + esc(msg) + '</p>' +
+      '<p>請在資料夾執行 <code>python scripts/build_data_js.py</code>，或改用伺服器：</p>' +
+      '<p><code>python scripts/serve.py</code>，然後開 <code>http://127.0.0.1:8770</code>。</p></div>';
+  }
+
+  /* 先用 fetch 讀 JSON（經 http 開啟時最準）；雙擊 index.html 時 file:// 會被 CORS 擋，
+     此時直接用 data/*.js 預先打包好的同一份資料（不再發出必敗的 fetch，避免 console 紅字）。 */
+  function loadJSON(url, fallback) {
+    const pre = window[fallback];
+    if (location.protocol === 'file:' && pre) return Promise.resolve(pre);
+    return fetch(url, { cache: 'no-store' }).then(r => {
+      if (!r.ok) throw new Error(url + ' 讀取失敗（HTTP ' + r.status + '）');
+      return r.json();
+    }).catch(err => {
+      if (pre) return pre;
+      throw new Error((err.message || String(err)) + '；備用資料 ' + fallback + ' 亦未載入');
+    });
+  }
+
+  Promise.all([
+    loadJSON('data/questions.json', '__QUESTION_DATA'),
+    loadJSON('data/demos.json', '__DEMO_DATA'),
+    loadJSON('data/audio.json', '__AUDIO_DATA').catch(() => ({}))
+  ])
+    .then(([q, d, a]) => {
+      GROUPS = q.groups;
+      DEMOS = (d && d.demos) || {};
+      AUDIO = a || {};
+      ITEMS = [];
+      GROUPS.forEach(g => g.items.forEach(it => { it.group = g; ITEMS.push(it); ITEM_MAP[it.id] = it; }));
+      boot();
+    })
+    .catch(err => bootError(err.message || String(err)));
+
+  /* ---------------- 工具 ---------------- */
+  function roundIds() {
+    return ITEMS.filter(it => state.picks.has(it.id)).map(it => it.id);
+  }
+  function idxInRound(id) {
+    const ids = roundIds();
+    const i = ids.indexOf(id);
+    return i < 0 ? 0 : i;
+  }
+  function goQuestion(id) {
+    if (!ITEM_MAP[id]) return;
+    if (rec.active) stopRec(true);
+    state.curId = id; saveLS(LS.cur, id);
+    $('#panelPractice').scrollTop = 0;
+    $('#panelDemo').scrollTop = 0;
+    renderAll();
+  }
+  function step(delta) {
+    const ids = roundIds();
+    if (!ids.length) return;
+    const i = ids.indexOf(state.curId);
+    if (i === -1) { goQuestion(delta > 0 ? ids[0] : ids[ids.length - 1]); return; }
+    const next = Math.min(ids.length - 1, Math.max(0, i + delta));
+    goQuestion(ids[next]);
+  }
+  function closeSheets() {
+    $('#mask').classList.remove('on');
+    $$('.sheet').forEach(s => s.classList.remove('on'));
+  }
+  function openSheet(id) {
+    closeLang();
+    $('#mask').classList.add('on');
+    $('#' + id).classList.add('on');
+  }
+
+  /* ---------------- 畫面：題目 ---------------- */
+  /* 「作答時限」有設定就倒數（例如 60 秒由 1:00 數到 0:00），沒設定才正數 */
+  function timerText(sec) {
+    const limit = Number(state.set.limit) || 0;
+    return limit ? fmt(Math.max(0, limit - sec)) : fmt(sec);
+  }
+  function renderTimer(sec) {
+    const limit = Number(state.set.limit) || 0;
+    $('#timer').textContent = timerText(sec);
+    $('#timer').classList.toggle('limit', !!limit && limit - sec <= 10);
+  }
+
+  function renderQuestion() {
+    stopSpeak();
+    const it = cur();
+    if (!it) return;
+    $('#qLabel').textContent = T('問題 ' + it.id, 'Question ' + it.id);
+    $('#groupName').textContent = it.group[state.lang === 'zh' ? 'zh' : 'en'];
+    $('#qText').textContent = it[state.lang];
+    const probeText = t(it, 'probe');
+    const qProbe = $('#qProbe');
+    qProbe.textContent = probeText;
+    qProbe.hidden = !probeText;
+
+    const askFile = voiceAudio(it.id).ask;
+    const askBtn = $('#askBtn');
+    const show = showPlay(askFile);
+    askBtn.hidden = !show;
+    askBtn.disabled = false;
+    askBtn.classList.toggle('on', false);
+
+    const saved = recs[it.id];
+    const isRecHere = rec.active && rec.id === it.id;
+    $('#playRec').toggleAttribute('hidden', !saved || isRecHere);
+    if (!isRecHere) {
+      renderTimer(saved ? saved.sec : 0);
+      $('#micHint').textContent = '';
+      setMicIcon(false);
+      $('#wave').hidden = true;
+    }
+    renderSelfCheck();
+    updateDock();
+  }
+
+  function renderSelfCheck() {
+    const s = state.self[state.curId] || {};
+    $$('#selfcheck .chk').forEach(b => b.classList.toggle('on', !!s[b.dataset.check]));
+  }
+
+  /* ---------------- 畫面：示範 ---------------- */
+  function demoPack() {
+    const d = DEMOS[state.curId] || {};
+    return d[state.lang] || null;
+  }
+
+  function renderDemo() {
+    $$('#demoSeg button').forEach(b => b.classList.toggle('on', b.dataset.lv === state.level));
+    const pack = demoPack();
+    const card = $('#demoCard');
+    if (!pack) {
+      card.innerHTML = '<p class="demo-empty">' + T('這一題的示範仍在撰寫，可先切換另一種語言。', 'The model answer for this question is still being written; try the other language.') + '</p>';
+      return;
+    }
+    const text = pack[state.level];
+    if (!text) {
+      card.innerHTML = '<p class="demo-empty">' + T('這個長度未有示範，請切換另一個版本。', 'No model at this length; try another version.') + '</p>';
+      return;
+    }
+    const a = voiceAudio(state.curId);
+    /* 每個段落：有 mp3 就播檔，沒有就用 TTS 讀同一段文字（英文） */
+    const segHtml = (txt, file, isProbe) => '<div class="dseg' + (isProbe ? ' dseg--probe' : '') + '"><p>' + esc(txt) + '</p>' +
+      (showPlay(file) ? '<div class="dseg__foot"><button class="mini play" data-play-src="' + esc(file || '') +
+        '" data-play-text="' + esc(txt) + '">▶ ' + T('播放', 'Play') + '</button></div>' : '') +
+      '</div>';
+    card.innerHTML = segHtml(text, a[state.level]) +
+      (pack.probe ? segHtml(pack.probe, a.probe, true) : '');
+  }
+
+  /* ---------------- 底部狀態 ---------------- */
+  function updateDock() {
+    const ids = roundIds();
+    const it = cur();
+    if (!rec.active) { const s = recs[state.curId]; renderTimer(s ? s.sec : 0); }
+    const inRound = !!it && ids.indexOf(it.id) >= 0;
+    $('#posInfo').textContent = it
+      ? (inRound ? (ids.indexOf(it.id) + 1) + ' / ' + ids.length : '— / ' + ids.length)
+      : '— / ' + ids.length;
+    $('#prevQ').disabled = !ids.length || (inRound && ids.indexOf(it.id) === 0);
+    /* 下一題同時是完成入口；最後一題變「完成本輪」開結算，所以只在 0 題時停用 */
+    const atLast = inRound && ids.indexOf(it.id) === ids.length - 1;
+    $('#nextQ').disabled = !ids.length;
+    $('#nextQ').textContent = atLast
+      ? T('完成本輪', 'Finish')
+      : (state.lang === 'zh' ? '下一題 ›' : 'Next ›');
+    const starred = it && state.stars.has(it.id);
+    $('#actStar').classList.toggle('on', !!starred);
+    $('#starLbl').textContent = starred ? T('已收藏', 'Starred') : T('收藏', 'Star');
+    $('#langLbl').textContent = state.lang === 'zh' ? '粵語' : 'English';
+    $('#actLang').classList.toggle('on', state.lang === 'en');
+
+    /* 中文版現時無音檔：圖示固定靜音、不可按；一旦粵語 mp3 到位就自動可用 */
+    const audioReady = state.lang !== 'zh' || !!voiceAudio(it ? it.id : state.curId).ask;
+    const on = audioReady && state.autoPlay;
+    /* SVG 沒有 .hidden 屬性，必須用 hidden 特性才真的切換圖示 */
+    $('#icoVol').toggleAttribute('hidden', !on);
+    $('#icoMute').toggleAttribute('hidden', on);
+    /* 文字固定「聲音／Audio」，只有圖示切換；狀態靠圖示與 aria-label 表達 */
+    $('#actAuto').setAttribute('aria-label', T('聲音：', 'Audio: ') + (on ? T('開', 'on') : T('關', 'off')));
+    $('#actAuto').classList.toggle('on', on);
+    $('#actAuto').disabled = !audioReady;
+  }
+
+  function renderAll() {
+    applyChrome();
+    renderQuestion();
+    renderDemo();
+    updateDock();
+    if ($('#listSheet').classList.contains('on')) renderList();
+  }
+
+  function applyChrome() {
+    const zh = state.lang === 'zh';
+    $$('[data-zh]').forEach(el => {
+      const v = zh ? el.dataset.zh : el.dataset.en;
+      if (v) el.textContent = v;
+    });
+    $('#askBtn span').textContent = zh ? '播放' : 'Play';
+    $('#playRec').textContent = zh ? '▶ 播放' : '▶ Play';
+    $('#prevQ').textContent = zh ? '‹ 上一題' : '‹ Previous';
+    $('#nextQ').textContent = zh ? '下一題 ›' : 'Next ›';
+  }
+
+  /* ---------------- 播放列表 ---------------- */
+  /* 顯示範圍：star＝只看收藏；all＝全部。勾選是明確的，空集合＝0 題。 */
+  const visibleItems = () => state.filter === 'star' ? ITEMS.filter(i => state.stars.has(i.id)) : ITEMS.slice();
+  const visibleIds = () => visibleItems().map(i => i.id);
+  const allVisiblePicked = () => { const v = visibleIds(); return v.length > 0 && v.every(id => state.picks.has(id)); };
+  function savePicks() { saveLS(LS.pick, Array.from(state.picks)); state.hasSavedPicks = true; }
+
+  function renderList() {
+    const vis = visibleItems();
+    const n = state.picks.size;
+    const starView = state.filter === 'star';
+    $('#pickCnt').innerHTML = state.lang === 'zh'
+      ? '已選 <b>' + n + '</b> 題' + (starView ? ' · 顯示 ' + vis.length + ' 題' : '')
+      : '<b>' + n + '</b> selected' + (starView ? ' · showing ' + vis.length : '');
+    $$('#listFilter button').forEach(b => b.classList.toggle('on', b.dataset.filter === (state.filter === 'star' ? 'star' : 'all')));
+    const bulk = $('#pickBulk');
+    bulk.textContent = allVisiblePicked() ? T('清除勾選', 'Clear') : T('全部勾選', 'Select all');
+    bulk.classList.toggle('on', allVisiblePicked());
+    if (!vis.length) {
+      $('#listBody').innerHTML = '<p class="list-empty">' + T('尚未收藏任何題目，先按題目右邊的星號。', 'No starred questions yet — tap the star on a question first.') + '</p>';
+      return;
+    }
+    $('#listBody').innerHTML = GROUPS.map(g => {
+      const items = vis.filter(i => i.group && i.group.id === g.id);
+      if (!items.length) return '';
+      const sel = items.filter(i => state.picks.has(i.id)).length;
+      const all = items.length;
+      const cls = sel === 0 ? '' : (sel === all ? 'on' : 'part');
+      const mark = cls === 'on' ? '✓' : (cls === 'part' ? '–' : '');
+      return `
+      <div class="grp" data-g="${g.id}">
+        <div class="grp__head">
+          <button class="qbox ${cls}" data-gcheck="${g.id}" aria-label="勾選題組">${mark}</button>
+          <button class="gn" data-gjump="${g.id}"><b>${g.id} · ${esc(g[state.lang === 'zh' ? 'zh' : 'en'])}</b>
+            <span>${sel} / ${all} ${T('題', 'questions')}${g.advanced ? T(' · 進階', ' · advanced') : ''}</span></button>
+        </div>
+        <div class="grp__body">
+          ${items.map(it => {
+            const on = state.picks.has(it.id);
+            const star = state.stars.has(it.id);
+            return `<div class="qi ${it.id === state.curId ? 'cur' : ''}">
+              <button class="qbox ${on ? 'on' : ''}" data-check="${it.id}" aria-label="勾選題目">${on ? '✓' : ''}</button>
+              <button class="txt" data-jump="${it.id}"><b>${it.id}</b>${esc(it[state.lang])}</button>
+              <button class="star ${star ? 'on' : ''}" data-star="${it.id}" aria-label="收藏">${star ? '★' : '☆'}</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------------- 錄音 ---------------- */
+  const recs = {}; // id -> {url, sec}
+  const rec = { active: false, mr: null, id: null, startedAt: 0, timer: null, stream: null, chunks: [] };
+
+  function setMicIcon(isRec) {
+    $('#micBtn').classList.toggle('rec', isRec);
+    $('#micIcon').innerHTML = isRec
+      ? '<rect x="8.4" y="8.4" width="7.2" height="7.2" rx="2"/>'
+      : '<path d="M12 15.4a4.2 4.2 0 0 0 4.2-4.2V6.2a4.2 4.2 0 1 0-8.4 0v5a4.2 4.2 0 0 0 4.2 4.2z"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 18v3.2M8.6 21.2h6.8" fill="none" stroke="#fff" stroke-width="2"/>';
+  }
+
+  async function startRec() {
+    const it = cur();
+    if (!it) return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      $('#micHint').textContent = T('這個瀏覽器不支援錄音，請用 Chrome 或 Edge。', 'This browser cannot record. Please use Chrome or Edge.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rec.active = true; rec.id = it.id; rec.startedAt = Date.now(); rec.chunks = []; rec.stream = stream;
+      const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(m => MediaRecorder.isTypeSupported(m));
+      rec.mr = new MediaRecorder(stream, mt ? { mimeType: mt } : undefined);
+      rec.mr.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+      rec.mr.onstop = () => finishRec();
+      rec.mr.start();
+      setMicIcon(true);
+      $('#wave').hidden = false;
+      $('#micHint').textContent = T('正在錄音…再點一下即停止', 'Recording… tap again to stop');
+      $('#playRec').hidden = true;
+      $('#askBtn').classList.remove('on');
+      const limit = Number(state.set.limit) || 0;
+      rec.timer = setInterval(() => {
+        const sec = (Date.now() - rec.startedAt) / 1000;
+        renderTimer(sec);
+        if (limit && sec >= limit) stopRec();
+      }, 200);
+    } catch (e) {
+      $('#micHint').textContent = e && e.name === 'NotAllowedError'
+        ? T('需要麥克風權限：請在瀏覽器設定允許後再試。', 'Microphone permission needed: allow it in the browser, then try again.')
+        : T('未能開始錄音，請檢查麥克風。', 'Could not start recording. Please check your microphone.');
+    }
+  }
+
+  function stopRec(silent) {
+    if (!rec.mr || rec.mr.state === 'inactive') { rec.active = false; return; }
+    rec.stopAt = Date.now();
+    rec.mr.stop();
+    rec.active = false;
+    clearInterval(rec.timer); rec.timer = null;
+    $('#wave').hidden = true;
+    setMicIcon(false);
+    if (silent) return;
+  }
+
+  function finishRec() {
+    const id = rec.id;
+    const sec = Math.max(1, Math.round(((rec.stopAt || Date.now()) - rec.startedAt) / 1000));
+    try { rec.stream.getTracks().forEach(x => x.stop()); } catch (e) {}
+    const blob = new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/webm' });
+    if (recs[id] && recs[id].url) URL.revokeObjectURL(recs[id].url);
+    recs[id] = { url: URL.createObjectURL(blob), sec: sec };
+    if (id === state.curId) {
+      renderTimer(sec);
+      $('#playRec').hidden = false;
+      $('#micHint').textContent = '';
+    }
+  }
+
+  /* ---------------- 音檔 ---------------- */
+  const demoAudio = new Audio();
+  demoAudio.preload = 'metadata';
+  let demoRepeatLeft = 0;
+  demoAudio.addEventListener('ended', () => {
+    if (demoRepeatLeft > 1) { demoRepeatLeft--; demoAudio.currentTime = 0; demoAudio.play(); }
+    else demoRepeatLeft = 0;
+  });
+
+  function playFile(src, note, text) {
+    if (!src) { speak(text); return; }
+    stopSpeak();
+    demoAudio.src = src;
+    demoRepeatLeft = 1;
+    demoAudio.currentTime = 0;
+    demoAudio.play().catch(() => {
+      if (note) note.textContent = T('音檔未能播放，請確認檔案存在。', 'Audio could not play; please check the file.');
+    });
+  }
+
+  /* 英文沒有 mp3 時用瀏覽器內建 TTS：
+     英式（預設）優先 Edge 的 Sonia；美式優先 Aria／Jenny。語速 0.8。
+     裝置沒有該口音的聲音，設定裡的按鈕會灰掉，不會靜靜換成另一種。 */
+  const TTS_OK = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  const FEMALE_HINT = /female|woman|sonia|serena|kate|hazel|libby|amy|emma|joanna|joanne|salli|aria|jenny|natasha|zira|michelle|ava|ana|olivia|maisie/i;
+  const GB_NAME = /Sonia|Libby|Kate|Hazel|Serena|Maisie|Abbi|Bella|Olivia/;
+  const US_NAME = /Aria|Jenny|Michelle|Zira|Ana|Ava|Emma|Monica|Ashley|Guy|Davis/;
+  const enVoices = () => (TTS_OK ? (speechSynthesis.getVoices() || []).filter(v => /^en/i.test(v.lang)) : []);
+
+  function voicesFor(acc) {
+    const all = enVoices();
+    if (acc === 'gb') return all.filter(v => /^en[-_]GB/i.test(v.lang) || GB_NAME.test(v.name));
+    return all.filter(v => /^en[-_]US/i.test(v.lang) || US_NAME.test(v.name));
+  }
+  function pickTTSVoice() {
+    const cand = voicesFor(state.accent);
+    if (!cand.length) return null;
+    const pref = state.accent === 'gb'
+      ? ['Sonia', 'Libby', 'Kate', 'Hazel', 'Serena', 'Maisie']
+      : ['Aria', 'Jenny', 'Michelle', 'Zira', 'Ana', 'Ava', 'Emma', 'Monica'];
+    for (let i = 0; i < pref.length; i++) {
+      const hit = cand.find(v => v.name.indexOf(pref[i]) >= 0);
+      if (hit) return hit;
+    }
+    return cand.find(v => FEMALE_HINT.test(v.name)) || cand[0];
+  }
+  function ensureAccent() {
+    if (voicesFor(state.accent).length) return;
+    const other = state.accent === 'gb' ? 'us' : 'gb';
+    if (voicesFor(other).length) { state.accent = other; saveLS(LS.tts, other); }
+  }
+  if (TTS_OK) {
+    ensureAccent();
+    speechSynthesis.addEventListener('voiceschanged', () => {
+      ensureAccent();
+      if ($('#setSheet').classList.contains('on')) renderSettings();
+    });
+  }
+  function stopSpeak() {
+    if (TTS_OK) { speechSynthesis.cancel(); }
+  }
+  function speak(text) {
+    if (!TTS_OK || !text) return false;
+    speechSynthesis.cancel();
+    demoAudio.pause();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = state.accent === 'gb' ? 'en-GB' : 'en-US';
+    u.rate = 0.8;
+    u.pitch = 1;
+    const v = pickTTSVoice();
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+    return true;
+  }
+
+
+  /* ---------------- 語言 ---------------- */
+  function openLang() {
+    const pop = $('#langPop');
+    pop.classList.add('on');
+    const b = $('#actLang').getBoundingClientRect();
+    const w = 150, h = 112;
+    let left = b.left + b.width / 2 - w / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+    pop.style.left = left + 'px';
+    pop.style.bottom = (window.innerHeight - b.top + 8) + 'px';
+    $$('#langPop button').forEach(x => x.classList.toggle('on', x.dataset.lang === state.lang));
+  }
+  function closeLang() { $('#langPop').classList.remove('on'); }
+  function setLang(lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    if (state.lang === lang) { closeLang(); return; }
+    state.lang = lang; saveLS(LS.lang, lang);
+    closeLang();
+    renderAll();
+  }
+
+  /* ---------------- 設定 ---------------- */
+  function renderSettings() {
+    const limitOpts = [[30, T('30 秒','30 s')], [45, T('45 秒','45 s')], [60, T('60 秒','60 s')], [0, T('不限','No limit')]];
+    $('#setLimit').innerHTML = limitOpts.map(([v, l]) =>
+      `<button class="opt ${Number(state.set.limit) === v ? 'on' : ''}" data-set="limit" data-v="${v}">${l}</button>`).join('');
+    /* 英式／美式：這台裝置沒有該口音的聲音就灰掉，不能切過去 */
+    $$('#setAccent button').forEach(b => {
+      const acc = b.dataset.accent;
+      const ok = voicesFor(acc).length > 0;
+      b.disabled = !ok;
+      b.classList.toggle('on', state.accent === acc && ok);
+    });
+  }
+
+  /* ---------------- 結算 ---------------- */
+  function summary() {
+    const ids = roundIds();
+    const answered = ids.filter(id => recs[id] || state.done[id]).length;
+    const starred = ids.filter(id => state.stars.has(id)).length;
+    $('#sumBox').innerHTML =
+      '<p class="big">' + T(answered + ' / ' + ids.length + ' 題已作答', answered + ' of ' + ids.length + ' answered') + '</p>' +
+      '<p>' + T('本輪範圍：', 'This round: ') + (state.picks.size ? T('自選 ' + ids.length + ' 題', ids.length + ' selected') : T('全部 ' + ids.length + ' 題', 'all ' + ids.length)) + '</p>' +
+      '<p>' + T('其中收藏（重點題）：' + starred + ' 題', 'Starred (key questions): ' + starred) + '</p>' +
+      '<button class="go" id="sumBack">' + T('回到第一題', 'Back to Q1') + '</button>';
+    $('#sumBack').addEventListener('click', () => {
+      goQuestion(ids[0]); closeSheets(); goPanel(0);
+    });
+    openSheet('sumSheet');
+  }
+
+  /* ---------------- 兩屏 ---------------- */
+  let curPanel = 0;
+  function goPanel(i) {
+    i = Math.max(0, Math.min(1, i));
+    const deck = $('#deck');
+    deck.scrollTo({ left: deck.clientWidth * i, behavior: 'smooth' });
+  }
+  function syncPanel() {
+    const deck = $('#deck');
+    const i = Math.round(deck.scrollLeft / deck.clientWidth);
+    if (i !== curPanel) {
+      curPanel = i;
+      $$('.dot').forEach(d => d.classList.toggle('on', +d.dataset.p === i));
+    }
+  }
+
+  /* ---------------- 事件 ---------------- */
+  function wire() {
+    $('#micBtn').addEventListener('click', () => { rec.active ? stopRec() : startRec(); });
+    $('#playRec').addEventListener('click', () => {
+      const r = recs[state.curId];
+      if (!r) return;
+      demoAudio.src = r.url; demoRepeatLeft = 1; demoAudio.currentTime = 0;
+      demoAudio.play().catch(() => {});
+    });
+    $('#selfcheck').addEventListener('click', e => {
+      const b = e.target.closest('[data-check]');
+      if (!b) return;
+      const k = b.dataset.check;
+      const s = Object.assign({}, state.self[state.curId] || {});
+      s[k] = !s[k];
+      state.self[state.curId] = s;
+      saveLS(LS.self, state.self);
+      b.classList.toggle('on', !!s[k]);
+    });
+
+    const askText = () => {
+      const it = cur();
+      if (!it) return '';
+      return state.lang === 'en'
+        ? it.en + (t(it, 'probe') ? ' ... ' + t(it, 'probe') : '')
+        : it.zh;
+    };
+    const playAsk = () => {
+      const f = voiceAudio(state.curId).ask;
+      if (f) playFile(f, null);
+      else if (state.lang === 'en') speak(askText());
+      else return;
+      $('#askBtn').classList.add('on');
+      setTimeout(() => $('#askBtn').classList.remove('on'), 1200);
+    };
+    $('#askBtn').addEventListener('click', playAsk);
+
+    /* 「下一題」同時標記本題完成；在最後一題則開結算 */
+    function nextQuestion() {
+      const ids = roundIds();
+      if (!ids.length) return;
+      const i = ids.indexOf(state.curId);
+      if (i !== -1) {
+        state.done[state.curId] = { at: Date.now() };
+        saveLS(LS.done, state.done);
+        updateDock();
+      }
+      if (i === -1) { step(1); goPanel(0); return; }
+      if (i >= ids.length - 1) { summary(); return; }
+      step(1); goPanel(0);
+      if (!state.autoPlay) return;
+      const f = voiceAudio(state.curId).ask;
+      if (f || state.lang === 'en') setTimeout(playAsk, 260);
+    }
+    $('#demoSeg').addEventListener('click', e => {
+      const b = e.target.closest('[data-lv]');
+      if (!b) return;
+      state.level = b.dataset.lv;
+      renderDemo();
+    });
+    $('#demoCard').addEventListener('click', e => {
+      const b = e.target.closest('[data-play-src]');
+      if (!b || b.disabled) return;
+      const src = b.dataset.playSrc || '';
+      playFile(src, null, b.dataset.playText || '');
+    });
+    $('#actAuto').addEventListener('click', () => {
+      if (state.lang === 'zh') return;
+      state.autoPlay = !state.autoPlay;
+      saveLS(LS.auto, state.autoPlay);
+      updateDock();
+    });
+
+    $('#actLang').addEventListener('click', e => {
+      e.stopPropagation();
+      $('#langPop').classList.contains('on') ? closeLang() : openLang();
+    });
+    $('#langPop').addEventListener('click', e => {
+      const b = e.target.closest('[data-lang]');
+      if (b) setLang(b.dataset.lang);
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#langPop') && !e.target.closest('#actLang')) closeLang();
+    });
+
+    $('#actStar').addEventListener('click', () => {
+      const id = state.curId;
+      state.stars.has(id) ? state.stars.delete(id) : state.stars.add(id);
+      saveLS(LS.star, Array.from(state.stars));
+      renderAll();
+    });
+    $('#actSet').addEventListener('click', () => { renderSettings(); openSheet('setSheet'); });
+    $('#actList').addEventListener('click', () => {
+      renderList(); openSheet('listSheet');
+      const body = document.querySelector('#listSheet .sh-body');
+      const curRow = document.querySelector('.qi.cur');
+      if (body && curRow) body.scrollTop = Math.max(0, curRow.offsetTop - 150);
+    });
+
+    $('#prevQ').addEventListener('click', () => { step(-1); goPanel(0); });
+    $('#nextQ').addEventListener('click', nextQuestion);
+
+    /* 手機／平板：向下滑＝下一題，向上滑＝上一題 */
+    {
+      const deckEl = $('#deck');
+      let swipe = null;
+      const scrollable = (el, dir) => {
+        let n = el;
+        while (n && n !== deckEl && n.nodeType === 1) {
+          const st = getComputedStyle(n);
+          if (/(auto|scroll)/.test(st.overflowY) && n.scrollHeight > n.clientHeight + 2) {
+            if (dir > 0 ? n.scrollTop > 2 : n.scrollTop + n.clientHeight < n.scrollHeight - 2) return n;
+          }
+          n = n.parentElement;
+        }
+        return null;
+      };
+      deckEl.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) { swipe = null; return; }
+        const t = e.touches[0];
+        swipe = { x: t.clientX, y: t.clientY, at: Date.now() };
+      }, { passive: true });
+      deckEl.addEventListener('touchend', e => {
+        if (!swipe) return;
+        const s = swipe; swipe = null;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - s.x, dy = t.clientY - s.y;
+        if (Date.now() - s.at > 900) return;
+        if (Math.abs(dy) < 70 || Math.abs(dy) < Math.abs(dx) * 1.6) return;
+        const dir = dy > 0 ? 1 : -1;
+        if (scrollable(e.target, dir)) return;   /* 內容還可上下滾，先讓它滾 */
+        if (dir > 0) nextQuestion(); else { step(-1); goPanel(0); }
+      }, { passive: true });
+    }
+
+    $('#navL').addEventListener('click', () => goPanel(curPanel - 1));
+    $('#navR').addEventListener('click', () => goPanel(curPanel + 1));
+    $$('.dot').forEach(d => d.addEventListener('click', () => goPanel(+d.dataset.p)));
+    $('#deck').addEventListener('scroll', syncPanel, { passive: true });
+
+    $('#mask').addEventListener('click', closeSheets);
+    $$('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
+
+    $('#listBody').addEventListener('click', e => {
+      const g = e.target.closest('[data-gcheck]');
+      if (g) {
+        const group = GROUPS.find(x => x.id === g.dataset.gcheck);
+        const vis = visibleItems().filter(i => i.group && i.group.id === group.id);
+        const turnOff = vis.length && vis.every(i => state.picks.has(i.id));
+        vis.forEach(i => turnOff ? state.picks.delete(i.id) : state.picks.add(i.id));
+        savePicks();
+        renderList(); updateDock(); return;
+      }
+      const c = e.target.closest('[data-check]');
+      if (c) {
+        const id = c.dataset.check;
+        state.picks.has(id) ? state.picks.delete(id) : state.picks.add(id);
+        savePicks();
+        renderList(); updateDock(); return;
+      }
+      const s = e.target.closest('[data-star]');
+      if (s) {
+        const id = s.dataset.star;
+        state.stars.has(id) ? state.stars.delete(id) : state.stars.add(id);
+        saveLS(LS.star, Array.from(state.stars));
+        renderList(); updateDock(); return;
+      }
+      const j = e.target.closest('[data-jump]');
+      if (j) { goQuestion(j.dataset.jump); closeSheets(); goPanel(0); return; }
+      const gj = e.target.closest('[data-gjump]');
+      if (gj) {
+        const group = GROUPS.find(x => x.id === gj.dataset.gjump);
+        goQuestion(group.items[0].id); closeSheets(); goPanel(0);
+      }
+    });
+
+    /* 顯示收藏／顯示全部：只切換列表視野，不動勾選 */
+    $('#listFilter').addEventListener('click', e => {
+      const b = e.target.closest('[data-filter]');
+      if (!b) return;
+      state.filter = b.dataset.filter === 'star' ? 'star' : 'all';
+      renderList();
+    });
+    /* 一顆鈕兩種狀態：範圍內全勾 → 清除；否則全勾 */
+    $('#pickBulk').addEventListener('click', () => {
+      const vis = visibleIds();
+      if (allVisiblePicked()) vis.forEach(id => state.picks.delete(id));
+      else vis.forEach(id => state.picks.add(id));
+      savePicks();
+      renderList(); updateDock();
+    });
+
+    $('#setSheet').addEventListener('click', e => {
+      const ab = e.target.closest('[data-accent]');
+      if (ab && !ab.disabled) {
+        state.accent = ab.dataset.accent;
+        saveLS(LS.tts, state.accent);
+        renderSettings();
+        return;
+      }
+      const b = e.target.closest('[data-set]');
+      if (!b) return;
+      const k = b.dataset.set, v = b.dataset.v;
+      state.set[k] = Number(v);
+      saveLS(LS.set, state.set);
+      renderSettings(); updateDock();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') goPanel(curPanel + 1);
+      if (e.key === 'ArrowLeft') goPanel(curPanel - 1);
+    });
+    window.addEventListener('pagehide', () => { if (rec.active) stopRec(true); });
+  }
+
+  /* ---------------- 啟動 ---------------- */
+  function boot() {
+    if (!ITEM_MAP[state.curId]) state.curId = ITEMS[0].id;
+    /* 首次開啟預設全勾；之後尊重使用者清掉的結果，空集合就是 0 題 */
+    if (!state.hasSavedPicks) { state.picks = new Set(ITEMS.map(i => i.id)); savePicks(); }
+    wire();
+    $('#deck').scrollTo({ left: 0, behavior: 'auto' });
+    try { localStorage.removeItem('si.notes'); } catch (e) {}
+    renderAll();
+    $('#bootError').innerHTML = '';
+  }
+})();
+
+
+
