@@ -405,7 +405,8 @@
       if (v) el.textContent = v;
     });
     $('#askBtn').setAttribute('aria-label', zh ? '播放提問' : 'Play question');
-    $('#playRec').setAttribute('aria-label', zh ? '播放我的錄音' : 'Play my recording');
+    $('#playRec').setAttribute('aria-label', zh ? '播放錄音' : 'Play recording');
+    $('#playRecTxt').textContent = zh ? '播放' : 'Play';
     $('#prevQ').textContent = zh ? '‹ 上一題' : '‹ Previous';
     $('#nextQ').textContent = zh ? '下一題 ›' : 'Next ›';
   }
@@ -541,6 +542,10 @@
     if (!pvBtn) return;
     pvBtn.classList.remove('playing');
     pvBtn.setAttribute('aria-pressed', 'false');
+    if (pvBtn.id === 'playRec') {
+      const t = $('#playRecTxt');
+      if (t) t.textContent = T('播放', 'Play');
+    }
     if (pvBtn.dataset.pvLabel) {
       pvBtn.textContent = pvBtn.dataset.pvLabel;
       delete pvBtn.dataset.pvLabel;
@@ -552,6 +557,10 @@
     if (!btn) return;
     btn.classList.add('playing');
     btn.setAttribute('aria-pressed', 'true');
+    if (btn.id === 'playRec') {
+      const t = $('#playRecTxt');
+      if (t) t.textContent = T('停止', 'Stop');
+    }
     if (btn.matches('[data-play-src]')) {
       btn.dataset.pvLabel = btn.textContent;
       btn.textContent = T('❚❚ 停止', '❚❚ Stop');
