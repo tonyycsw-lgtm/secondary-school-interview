@@ -201,12 +201,12 @@
     if (showNum) secEl.textContent = String(Math.max(0, remain));
   }
 
-  /* 題目卡高度：每題、每種語言各自量，短題不再被其他題或英文版撐高；
-     切換語言時卡片貼合該語言實際行數。 */
+  /* 題目卡高度：每種語言用「該語言最長的一題」做固定卡高，
+     同一語言內所有題目同高；兩種語言的最高值用來鎖定麥克風位置。 */
   const qh = { zh: 0, en: 0 };
-  const qih = { zh: {}, en: {} };
-  const heightFor = (id, lang = state.lang) => Math.max(132, qih[lang][id] || qh[lang] || 0);
-  const baseH = () => heightFor(state.curId);
+  const cardHFor = lang => Math.max(132, qh[lang] || qh.zh || qh.en || 0);
+  const baseH = () => cardHFor(state.lang);
+  const maxCardH = () => Math.max(132, qh.zh || 0, qh.en || 0);
   function measureCardHeights() {
     const card = $('#teacherCard');
     const host = card && card.closest('.panel__in');
@@ -219,7 +219,6 @@
     host.appendChild(clone);
     const qt = clone.querySelector('.qtext');
     const qp = clone.querySelector('.probe');
-    const raw = { zh: {}, en: {} };
     ['zh', 'en'].forEach(lang => {
       let max = 0;
       ITEMS.forEach(it => {
@@ -227,43 +226,27 @@
         const probe = it[lang === 'zh' ? 'probeZh' : 'probeEn'] || '';
         qp.textContent = probe;
         qp.hidden = !probe;
-        const h = clone.getBoundingClientRect().height;
-        raw[lang][it.id] = h;
-        max = Math.max(max, h);
+        max = Math.max(max, clone.getBoundingClientRect().height);
       });
-      qh[lang] = Math.max(132, Math.floor(max / 4) * 4);
+      qh[lang] = Math.max(132, Math.ceil(max / 4) * 4);
     });
     clone.remove();
-    ITEMS.forEach(it => {
-      ['zh', 'en'].forEach(lang => {
-        const h = raw[lang][it.id] || 0;
-        qih[lang][it.id] = Math.max(132, Math.floor(h / 4) * 4);
-      });
-    });
     applyCardHeight();
   }
   function applyCardHeight() {
     const card = $('#teacherCard');
-    if (card) card.style.minHeight = qih[state.lang][state.curId] || qh.zh || qh.en ? baseH() + 'px' : '';
+    if (card) card.style.minHeight = qh.zh || qh.en ? baseH() + 'px' : '';
     syncWin();
   }
-  /* 卡窗高度：貼合當前這一題（中英取大）的卡高，不再用全庫最長題撐高；
-     多出來的垂直空間全部留在麥克風下方，標題位置不動 */
+  /* 卡窗用該語言的固定卡高；麥克風與播放鈕另用兩語言最高卡高定位，
+     所以換題、換語言都不會移動。 */
   function syncWin() {
-    const win = $('#cardWin'), card = $('#teacherCard'), panel = $('#panelPractice');
-    const inEl = win && win.parentElement;
-    if (!win || !card || !panel || !inEl) return;
+    const win = $('#cardWin'), card = $('#teacherCard'), panel = $('#panelPractice'), mic = $('.micwrap');
+    if (!win || !card || !panel) return;
     const base = baseH();
-    const cs = getComputedStyle(panel);
-    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    const others = Array.from(inEl.children).filter(el => el !== win).reduce((a, el) => {
-      const r = el.getBoundingClientRect(), m = getComputedStyle(el);
-      return a + r.height + parseFloat(m.marginTop) + parseFloat(m.marginBottom);
-    }, 0);
-    const avail = panel.clientHeight - pad - others - 6;
-    const target = Math.min(base, Math.max(132, avail));
-    card.style.minHeight = Math.round(target) + 'px';
-    win.style.height = Math.round(target) + 'px';
+    card.style.minHeight = Math.round(base) + 'px';
+    win.style.height = Math.round(base) + 'px';
+    if (mic) mic.style.marginTop = Math.max(24, maxCardH() - base + 24) + 'px';
   }
   /* 底部面板實際高度寫回 --dock-h，內容底部預留才不會多也不會少 */
   function syncDock() {
@@ -281,7 +264,7 @@
     const probe = t(it, 'probe');
     $('#peekProbe').textContent = probe;
     $('#peekProbe').hidden = !probe;
-    peek.style.minHeight = heightFor(id) + 'px';
+    peek.style.minHeight = cardHFor(state.lang) + 'px';
     const h = $('#cardWin').clientHeight || $('#teacherCard').getBoundingClientRect().height;
     peek.style.top = (dir > 0 ? h + 12 : -(h + 12)) + 'px';
     peek.style.transform = 'translate3d(0,0,0)';
