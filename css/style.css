@@ -298,17 +298,50 @@ button:active:not(:disabled){transform:scale(.97)}
 
 
 
-/* ---------------- 載入畫面 ---------------- */
-.boot-load{
+/* ---------------- 載入骨架屏：先見介面形狀，不再是一塊空白 ---------------- */
+.bootload{
   position:fixed;inset:0;z-index:90;background:var(--cream);
-  display:grid;place-items:center;opacity:0;transition:opacity .2s ease;
+  opacity:1;transition:opacity .18s ease;
 }
-.boot-load.on{opacity:1}
-.boot-load[hidden]{display:none}
-.boot-load__in{display:flex;flex-direction:column;align-items:center;gap:18px}
-.boot-load__name{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--ink2)}
-.boot-load__bar{width:160px;height:2px;border-radius:2px;background:rgba(31,39,51,.12);overflow:hidden}
-.boot-load__bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s ease}
+.bootload.off{opacity:0}
+.bootload[hidden]{display:none}
+.bootload__in{max-width:var(--maxw);margin:0 auto;padding:24px 16px 0}
+.skl,.skl-mic,.skl-dock i{
+  background:linear-gradient(90deg,rgba(31,39,51,.07) 25%,rgba(31,39,51,.13) 37%,rgba(31,39,51,.07) 63%);
+  background-size:220% 100%;
+  animation:sklShimmer 1.5s ease-in-out infinite;
+}
+.skl-title{height:26px;width:48%;border-radius:7px;margin:0 0 42px}
+.skl-card{
+  position:relative;box-sizing:border-box;height:clamp(220px,32vh,260px);
+  padding:24px 20px;border-radius:18px;background:#fff;
+  box-shadow:0 10px 30px -24px rgba(60,50,20,.5);
+}
+.skl-l1{height:13px;width:32%;border-radius:5px;margin-bottom:18px}
+.skl-l2{height:21px;width:92%;border-radius:5px;margin-bottom:12px}
+.skl-l3{height:21px;width:64%;border-radius:5px}
+.skl-pill{position:absolute;right:18px;bottom:18px;width:34px;height:34px;border-radius:50%}
+.skl-mic{width:64px;height:64px;border-radius:50%;margin:36px auto 0}
+.bootload__note{margin-top:10px;text-align:center;font-size:12px;color:#9aa3af;letter-spacing:.06em}
+.skl-dock{
+  position:fixed;left:0;right:0;bottom:0;height:calc(63px + var(--safe-b));
+  padding:4px 12px calc(8px + var(--safe-b));box-sizing:border-box;
+  display:flex;align-items:center;justify-content:space-around;
+  background:var(--cream);box-shadow:0 -10px 24px -18px rgba(90,80,50,.6);
+}
+.skl-dock i{width:42px;height:34px;border-radius:10px}
+@keyframes sklShimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
+
+/* 首次使用：一次性手勢提示 */
+.coach{
+  position:fixed;left:50%;bottom:calc(var(--dock-h) + 18px);z-index:30;
+  transform:translateX(-50%);display:flex;align-items:center;gap:9px;
+  padding:9px 15px;border-radius:99px;background:rgba(31,39,51,.9);color:#fff;
+  font-size:12.5px;white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .2s ease;
+}
+.coach.on{opacity:1}
+.coach i{width:1px;height:11px;background:rgba(255,255,255,.28)}
 
 /* ---------------- 翻題動畫（卡框固定、內文滑入） ---------------- */
 @keyframes qinNext{0%{opacity:0;transform:translateY(22px)}62%{opacity:1;transform:translateY(-3px)}100%{opacity:1;transform:translateY(0)}}
@@ -320,5 +353,5 @@ button:active:not(:disabled){transform:scale(.97)}
 @keyframes cardEdge{0%{outline-color:rgba(47,99,208,.42)}100%{outline-color:rgba(47,99,208,0)}}
 @media (prefers-reduced-motion: reduce){
   .qbody.qin-next,.qbody.qin-prev,.teacher.snap{animation:none}
-  .boot-load__bar i{transition:none}
+  .skl,.skl-mic,.skl-dock i{animation:none}
 }

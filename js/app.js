@@ -75,37 +75,38 @@
     });
   }
 
-  /* 載入畫面：只在超過 250ms 還沒好時才顯示，本地瞬開不會閃一下白屏 */
+  /* 載入骨架屏：一開機先顯示介面形狀，資料到齊後淡出；不再用空白擋屏或假進度 */
   const bootLoad = $('#bootLoad');
-  let bootTimer = null, bootShown = false, bootFinished = false;
-  function setBootProgress(frac) {
-    const bar = $('#bootBar');
-    if (bar) bar.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
-  }
   function finishLoader() {
-    bootFinished = true;
-    clearTimeout(bootTimer);
-    if (!bootShown) { bootLoad.hidden = true; return; }
-    setBootProgress(1);
-    setTimeout(() => {
-      bootLoad.classList.remove('on');
-      setTimeout(() => { bootLoad.hidden = true; }, 220);
-    }, 260);
+    bootLoad.classList.add('off');
+    setTimeout(() => { bootLoad.hidden = true; }, 200);
   }
-  bootTimer = setTimeout(() => {
-    if (bootFinished) return;
-    bootShown = true;
-    bootLoad.hidden = false;
-    requestAnimationFrame(() => bootLoad.classList.add('on'));
-  }, 250);
 
-  let loadedParts = 0;
-  const track = p => p.then(v => { loadedParts++; setBootProgress(loadedParts / 3); return v; });
+  /* 首次使用提示：只出現一次，滑動或點擊即收起 */
+  function showCoach() {
+    try { if (localStorage.getItem('si.coach') === '1') return; } catch (e) {}
+    const el = $('#coach');
+    if (!el) return;
+    setTimeout(() => {
+      el.hidden = false;
+      requestAnimationFrame(() => el.classList.add('on'));
+      let hidden = false;
+      const close = () => {
+        if (hidden) return; hidden = true;
+        el.classList.remove('on');
+        setTimeout(() => { el.hidden = true; }, 220);
+        try { localStorage.setItem('si.coach', '1'); } catch (e) {}
+        ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => window.removeEventListener(t, close));
+      };
+      setTimeout(close, 6000);
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, close, { passive: true }));
+    }, 500);
+  }
 
   Promise.all([
-    track(loadJSON('data/questions.json', '__QUESTION_DATA')),
-    track(loadJSON('data/demos.json', '__DEMO_DATA')),
-    track(loadJSON('data/audio.json', '__AUDIO_DATA').catch(() => ({})))
+    loadJSON('data/questions.json', '__QUESTION_DATA'),
+    loadJSON('data/demos.json', '__DEMO_DATA'),
+    loadJSON('data/audio.json', '__AUDIO_DATA').catch(() => ({}))
   ])
     .then(([q, d, a]) => {
       GROUPS = q.groups;
@@ -116,6 +117,7 @@
       measureCardHeights();   /* 首次繪製前先量好，避免卡片先矮後高 */
       boot();
       finishLoader();
+      showCoach();
     })
     .catch(err => { finishLoader(); bootError(err.message || String(err)); });
 
